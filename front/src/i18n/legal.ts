@@ -107,6 +107,7 @@ const fr: LegalTexts = {
         items: [
           "Compte client : prénom, nom, adresse e-mail et mot de passe (stocké chiffré, jamais lisible) ; avec la connexion Google, votre identifiant Google et votre e-mail. Finalité : gérer votre compte, vos favoris et vos réservations. Base : l'exécution du contrat (conditions d'utilisation du compte).",
           "Réservations (mise de côté, essai, visite) : identité du compte, téléphone, date souhaitée et message éventuel. Finalité : traiter votre demande et vous tenir informé par e-mail. Base : mesures précontractuelles prises à votre demande.",
+          "Alertes de recherche, si vous en créez : les critères choisis (marque, modèle, prix, année…) et la langue des e-mails. Finalité : vous prévenir par e-mail quand un véhicule correspondant est mis en vente. Base : votre demande ; chaque alerte se supprime à tout moment depuis « Mon compte ».",
           "Formulaire de contact : nom, adresse e-mail et message. Finalité : vous répondre. Base : notre intérêt légitime à répondre aux demandes qui nous sont adressées.",
           "Achat d'un véhicule : coordonnées de l'acheteur sur le bon de commande et la facture. Base : l'exécution du contrat de vente et nos obligations légales comptables et fiscales.",
           "Mesure d'audience interne, uniquement avec votre accord : un identifiant aléatoire (cookie chcars_visitor_id), la page vue et sa date. Ni adresse IP, ni navigateur, ni paramètres d'adresse ne sont enregistrés, et rien n'est transmis à un tiers. Base : votre consentement, retirable à tout moment.",
@@ -120,7 +121,7 @@ const fr: LegalTexts = {
         ],
         items: [
           c.hosting ? `Hébergement du site et des données : ${c.hosting}.` : "Hébergement du site et des données : notre hébergeur.",
-          "Envoi des e-mails du site (réinitialisation de mot de passe, suivi des réservations) : Brevo (Sendinblue SAS, France).",
+          "Envoi des e-mails du site (réinitialisation de mot de passe, suivi des réservations, alertes de recherche) : Brevo (Sendinblue SAS, France).",
           "Connexion avec Google, si vous la choisissez, et carte Google Maps de la page Contact, chargée seulement si vous cliquez pour l'afficher : Google Ireland Limited. Google peut transférer des données vers les États-Unis, dans le cadre du EU-US Data Privacy Framework.",
         ],
       },
@@ -129,6 +130,7 @@ const fr: LegalTexts = {
         items: [
           "Compte : tant qu'il existe ; supprimé sur simple demande, ou après 3 ans sans connexion.",
           "Réservations et messages de contact : 3 ans après la fin de la demande.",
+          "Alertes de recherche : jusqu'à ce que vous les supprimiez, ou avec votre compte.",
           "Bons de commande et factures : 7 ans (obligation comptable belge).",
           "Mesure d'audience : 13 mois, puis effacement automatique.",
           "Lien de réinitialisation du mot de passe : 30 minutes, à usage unique.",
@@ -221,6 +223,7 @@ const en: LegalTexts = {
         items: [
           "Customer account: first name, last name, e-mail address and password (stored hashed, never readable); with Google sign-in, your Google identifier and e-mail. Purpose: managing your account, favourites and bookings. Basis: performance of the contract (account terms of use).",
           "Bookings (hold, test drive, visit): account identity, phone number, requested date and optional message. Purpose: handling your request and keeping you informed by e-mail. Basis: pre-contractual steps taken at your request.",
+          "Search alerts, if you create any: the chosen criteria (brand, model, price, year…) and the language of the e-mails. Purpose: telling you by e-mail when a matching car is put up for sale. Basis: your request; each alert can be deleted at any time from “My account”.",
           "Contact form: name, e-mail address and message. Purpose: replying to you. Basis: our legitimate interest in answering the requests sent to us.",
           "Buying a vehicle: the buyer's details on the purchase order and invoice. Basis: performance of the sale contract and our legal accounting and tax obligations.",
           "Internal audience measurement, only with your consent: a random identifier (cookie chcars_visitor_id), the page viewed and its date. No IP address, browser or address parameters are recorded, and nothing is shared with a third party. Basis: your consent, which you can withdraw at any time.",
@@ -234,7 +237,7 @@ const en: LegalTexts = {
         ],
         items: [
           c.hosting ? `Hosting of the website and data: ${c.hosting}.` : "Hosting of the website and data: our hosting provider.",
-          "Sending the website's e-mails (password reset, booking updates): Brevo (Sendinblue SAS, France).",
+          "Sending the website's e-mails (password reset, booking updates, search alerts): Brevo (Sendinblue SAS, France).",
           "Google sign-in, if you choose it, and the Google Maps map on the Contact page, loaded only if you click to show it: Google Ireland Limited. Google may transfer data to the United States under the EU-US Data Privacy Framework.",
         ],
       },
@@ -243,6 +246,7 @@ const en: LegalTexts = {
         items: [
           "Account: as long as it exists; deleted on request, or after 3 years without sign-in.",
           "Bookings and contact messages: 3 years after the request ends.",
+          "Search alerts: until you delete them, or together with your account.",
           "Purchase orders and invoices: 7 years (Belgian accounting obligation).",
           "Audience measurement: 13 months, then deleted automatically.",
           "Password reset link: 30 minutes, single use.",
@@ -335,6 +339,7 @@ const nl: LegalTexts = {
         items: [
           "Klantaccount: voornaam, naam, e-mailadres en wachtwoord (gehasht opgeslagen, nooit leesbaar); bij aanmelden met Google uw Google-id en e-mailadres. Doel: uw account, favorieten en reserveringen beheren. Grondslag: uitvoering van de overeenkomst (gebruiksvoorwaarden van het account).",
           "Reserveringen (opzijzetten, proefrit, bezoek): identiteit van het account, telefoonnummer, gewenste datum en eventueel bericht. Doel: uw aanvraag behandelen en u per e-mail op de hoogte houden. Grondslag: precontractuele maatregelen op uw verzoek.",
+          "Zoekmeldingen, als u ze aanmaakt: de gekozen criteria (merk, model, prijs, bouwjaar…) en de taal van de e-mails. Doel: u per e-mail verwittigen wanneer een passende wagen te koop staat. Grondslag: uw verzoek; elke zoekmelding kunt u op elk moment verwijderen via „Mijn account”.",
           "Contactformulier: naam, e-mailadres en bericht. Doel: u antwoorden. Grondslag: ons gerechtvaardigd belang om de aanvragen die we ontvangen te beantwoorden.",
           "Aankoop van een voertuig: gegevens van de koper op de bestelbon en de factuur. Grondslag: uitvoering van de koopovereenkomst en onze wettelijke boekhoudkundige en fiscale verplichtingen.",
           "Interne bezoekersmeting, alleen met uw toestemming: een willekeurige id (cookie chcars_visitor_id), de bekeken pagina en de datum. Geen IP-adres, browser of adresparameters, en niets wordt met derden gedeeld. Grondslag: uw toestemming, die u altijd kunt intrekken.",
@@ -348,7 +353,7 @@ const nl: LegalTexts = {
         ],
         items: [
           c.hosting ? `Hosting van de website en de gegevens: ${c.hosting}.` : "Hosting van de website en de gegevens: onze hostingprovider.",
-          "Verzending van de e-mails van de website (wachtwoordherstel, opvolging van reserveringen): Brevo (Sendinblue SAS, Frankrijk).",
+          "Verzending van de e-mails van de website (wachtwoordherstel, opvolging van reserveringen, zoekmeldingen): Brevo (Sendinblue SAS, Frankrijk).",
           "Aanmelden met Google, als u daarvoor kiest, en de Google Maps-kaart op de contactpagina, alleen geladen als u klikt om ze te tonen: Google Ireland Limited. Google kan gegevens doorgeven aan de Verenigde Staten in het kader van het EU-US Data Privacy Framework.",
         ],
       },
@@ -357,6 +362,7 @@ const nl: LegalTexts = {
         items: [
           "Account: zolang het bestaat; verwijderd op eenvoudig verzoek, of na 3 jaar zonder aanmelding.",
           "Reserveringen en contactberichten: 3 jaar na het einde van de aanvraag.",
+          "Zoekmeldingen: tot u ze verwijdert, of samen met uw account.",
           "Bestelbonnen en facturen: 7 jaar (Belgische boekhoudverplichting).",
           "Bezoekersmeting: 13 maanden, daarna automatisch gewist.",
           "Link voor wachtwoordherstel: 30 minuten, eenmalig bruikbaar.",

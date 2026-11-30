@@ -131,8 +131,17 @@ export const listingRepository = AppDataSource.getRepository(Listing).extend({
         "COALESCE(MAX(TIMESTAMPDIFF(DAY, COALESCE(listing.published_at, listing.created_at), NOW())), 0)",
         "maxDaysOnline",
       )
+      // Same photos as the listing shows (toListingResponse): a garage car's
+      // listing shows only its car's photos, any other listing its own.
       .addSelect(
-        "SUM(NOT EXISTS (SELECT 1 FROM listing_image image WHERE image.listing_id = listing.id))",
+        `SUM(CASE
+           WHEN EXISTS (SELECT 1 FROM stock_vehicle car WHERE car.listing_id = listing.id)
+             THEN NOT EXISTS (
+               SELECT 1 FROM stock_vehicle_image photo
+               JOIN stock_vehicle car ON car.id = photo.vehicle_id
+               WHERE car.listing_id = listing.id)
+           ELSE NOT EXISTS (SELECT 1 FROM listing_image image WHERE image.listing_id = listing.id)
+         END)`,
         "withoutPhoto",
       )
       .where("listing.status = :status", { status: "published" })

@@ -356,6 +356,7 @@ crée tout dans le même formulaire, avec les photos.
 | Photos | `GET /listings/:listingId/images` | public |
 | | `POST /…` (multipart, champ `file`) · `PATCH /…/:imageId` · `DELETE /…/:imageId` | **admin** |
 | Favoris | `GET /favorites` · `POST /favorites` · `DELETE /favorites/:listingId` | session (tout `user`) |
+| Alertes de recherche | `GET /alerts` · `POST /alerts` (filtres de la page Annonces, tous facultatifs : `brandId`, `modelId`, `categoryId`, `fuelType`, `transmission`, `minPrice`, `maxPrice`, `minYear`, `maxYear`, `maxMileage`, `search` + `locale` ; au moins un critère — sinon 400 `details.reason` = `no_criteria` ; 10 max par compte, 409 `details.reason` = `duplicate` \| `limit`) · `DELETE /alerts/:id` | session |
 | Réservations | `POST /reservations` (`{ listingId, type: hold\|visit, phone, visitAt?, message?, locale }`, rate-limité) · `GET /reservations/mine` · `POST /reservations/:id/cancel` | session |
 | | `GET /reservations` (`?status=` `?type=`) · `PATCH /reservations/:id` (`{ status: confirmed\|declined\|cancelled, holdDays?, visitAt?, adminNote? }`) · `DELETE /reservations/:id` | **admin** |
 | Ventes | `GET /sales` (`?status=`) · `POST /sales` · `GET` / `PUT` / `DELETE /sales/:id` · `POST /sales/:id/payments` · `DELETE /sales/:id/payments/:paymentId` · `GET /sales/:id/documents/:documentId/pdf` | **admin** |

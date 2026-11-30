@@ -28,6 +28,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { href: "/admin/annonces", label: "Annonces", icon: ADMIN_ICONS.listing },
       { href: "/admin/annonces/nouvelle", label: "Nouvelle annonce", icon: ADMIN_ICONS.plus },
       { href: "/admin/ventes", label: "Facturation", icon: ADMIN_ICONS.invoice },
+      { href: "/admin/finances", label: "Finances", icon: ADMIN_ICONS.finance },
     ],
   },
   {

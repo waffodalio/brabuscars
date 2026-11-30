@@ -13,6 +13,7 @@ import { analyticsRouter } from "./analytics.routes";
 import { reservationRouter } from "./reservation.routes";
 import { saleRouter } from "./sale.routes";
 import { stockVehicleRouter } from "./stockVehicle.routes";
+import { searchAlertRouter } from "./searchAlert.routes";
 
 /**
  * Root API router. Every resource router is mounted here; the whole tree is
@@ -34,3 +35,4 @@ apiRouter.use("/analytics", analyticsRouter);
 apiRouter.use("/reservations", reservationRouter);
 apiRouter.use("/sales", saleRouter);
 apiRouter.use("/stock", stockVehicleRouter);
+apiRouter.use("/alerts", searchAlertRouter);

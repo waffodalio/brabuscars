@@ -13,6 +13,7 @@ import { In } from "typeorm";
 import { syncListingFromVehicle } from "./stockSync";
 import { stockVehicleImageService } from "./stockVehicleImage.service";
 import { toStockVehicleResponse, type StockVehicleResponse } from "../utils/stockResponse";
+import { announceListing } from "./searchAlert.service";
 
 async function loadOrFail(id: number): Promise<StockVehicle> {
   const vehicle = await stockVehicleRepository.findDetail(id);
@@ -181,6 +182,8 @@ export const stockVehicleService = {
     if (vehicle.listing) {
       const next = listingStatusAfterReopen(vehicle.listing.status, vehicle.listing.publishedAt !== null);
       if (next) await listingRepository.update({ id: vehicle.listing.id }, { status: next });
+      // Back online: matching saved searches are told (once per listing and alert).
+      if (next === "published" && vehicle.listing.status !== "published") announceListing(vehicle.listing.id);
     }
     return this.get(id);
   },

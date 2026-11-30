@@ -17,8 +17,8 @@ export const API_BASE_URL =
 const CSRF_COOKIE = "chcars_csrf";
 const CSRF_HEADER = "X-CSRF-Token";
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
-/** Writes that never change a cached read (page views, favourites, contact). */
-const CACHE_NEUTRAL_PATHS = ["/analytics", "/favorites", "/contact"];
+/** Writes that never change a cached read (page views, favourites, contact, search alerts). */
+const CACHE_NEUTRAL_PATHS = ["/analytics", "/favorites", "/contact", "/alerts"];
 
 export interface ApiErrorBody {
   message: string;

@@ -258,13 +258,13 @@ export function SaleForm({
                 <Form.Control value={buyer.address ?? ""} onChange={setBuyerField("address")} maxLength={255} />
               </Form.Group>
             </Col>
-            <Col xs={4} md={2}>
+            <Col xs={5} md={2}>
               <Form.Group controlId="sale-buyer-postal">
-                <Form.Label>Code postal</Form.Label>
+                <Form.Label className="text-nowrap">Code postal</Form.Label>
                 <Form.Control value={buyer.postalCode ?? ""} onChange={setBuyerField("postalCode")} maxLength={20} />
               </Form.Group>
             </Col>
-            <Col xs={8} md={4}>
+            <Col xs={7} md={4}>
               <Form.Group controlId="sale-buyer-city">
                 <Form.Label>Ville</Form.Label>
                 <Form.Control value={buyer.city ?? ""} onChange={setBuyerField("city")} maxLength={100} />

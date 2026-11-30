@@ -54,6 +54,8 @@ export interface CompareApi {
   toggle: (listing: Listing) => boolean;
   remove: (id: number) => void;
   clear: () => void;
+  /** Replaces the whole list (a shared comparison link). */
+  replace: (listings: Listing[]) => void;
 }
 
 export function useCompare(): CompareApi {
@@ -74,5 +76,6 @@ export function useCompare(): CompareApi {
     },
     remove: (id) => write(read().filter((item) => item.id !== id)),
     clear: () => write(EMPTY),
+    replace: (listings) => write(listings.slice(0, MAX_COMPARE)),
   };
 }

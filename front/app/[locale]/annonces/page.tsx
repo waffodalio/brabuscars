@@ -21,6 +21,8 @@ import type { Category } from "@/types/category";
 import type { Listing, ListingSort } from "@/types/listing";
 import { FUEL_TYPES, TRANSMISSIONS } from "@/types/vehicle";
 import { usePublicErrorMessage } from "@/hooks/usePublicErrorMessage";
+import { RangeOptionSelect } from "@/components/RangeOptionSelect";
+import { SearchAlertButton } from "@/components/SearchAlertButton";
 import {
   EMPTY_FILTERS,
   filtersFromSearchParams,
@@ -208,7 +210,8 @@ function ListingsBrowser() {
             </p>
           )}
         </div>
-        <div className="d-flex flex-wrap gap-2">
+        <div className="d-flex flex-wrap justify-content-end gap-2 ms-auto">
+          <SearchAlertButton filters={applied} brands={brands} models={models} categories={categories} />
           <Link href={withLocale("/trouver")} className="btn btn-outline-primary chc-finder-link">
             ✦ {t.finder.cta}
           </Link>
@@ -374,53 +377,55 @@ function ListingsBrowser() {
             <Form.Label className="small mb-1">
               {t.listings.minPrice}
             </Form.Label>
-            <Form.Control
-              type="number"
-              min={0}
+            <RangeOptionSelect
+              kind="price"
               value={form.minPrice}
-              onChange={(e) => set("minPrice", e.target.value)}
+              onChange={(value) => set("minPrice", value)}
+              placeholder={t.listings.minPrice}
             />
           </Col>
           <Col xs={6} md={3} lg={2}>
             <Form.Label className="small mb-1">
               {t.listings.maxPrice}
             </Form.Label>
-            <Form.Control
-              type="number"
-              min={0}
+            <RangeOptionSelect
+              kind="price"
               value={form.maxPrice}
-              onChange={(e) => set("maxPrice", e.target.value)}
+              onChange={(value) => set("maxPrice", value)}
+              placeholder={t.listings.maxPrice}
             />
           </Col>
           <Col xs={6} md={3} lg={2}>
             <Form.Label className="small mb-1">
               {t.listings.minYear}
             </Form.Label>
-            <Form.Control
-              type="number"
+            <RangeOptionSelect
+              kind="year"
               value={form.minYear}
-              onChange={(e) => set("minYear", e.target.value)}
+              onChange={(value) => set("minYear", value)}
+              placeholder={t.listings.minYear}
             />
           </Col>
           <Col xs={6} md={3} lg={2}>
             <Form.Label className="small mb-1">
               {t.listings.maxYear}
             </Form.Label>
-            <Form.Control
-              type="number"
+            <RangeOptionSelect
+              kind="year"
               value={form.maxYear}
-              onChange={(e) => set("maxYear", e.target.value)}
+              onChange={(value) => set("maxYear", value)}
+              placeholder={t.listings.maxYear}
             />
           </Col>
           <Col xs={6} md={3} lg={2}>
             <Form.Label className="small mb-1">
               {t.listings.maxMileage}
             </Form.Label>
-            <Form.Control
-              type="number"
-              min={0}
+            <RangeOptionSelect
+              kind="mileage"
               value={form.maxMileage}
-              onChange={(e) => set("maxMileage", e.target.value)}
+              onChange={(value) => set("maxMileage", value)}
+              placeholder={t.listings.maxMileage}
             />
           </Col>
         </Row>

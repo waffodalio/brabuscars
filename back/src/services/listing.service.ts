@@ -17,6 +17,7 @@ import type { Actor } from "../utils/actor";
 import { toListingResponse, type ListingResponse } from "../utils/listingResponse";
 import { listingImageService } from "./listingImage.service";
 import { reservationService } from "./reservation.service";
+import { announceListing } from "./searchAlert.service";
 import { normalizeWarranty, uniqueValues } from "../utils/listingWarranty";
 
 /** A listing plus whether it is currently held for a customer. */
@@ -180,12 +181,15 @@ export const listingService = {
       await stockVehicleRepository.update({ id: vehicle.id }, { status: "in_stock", exitDate: null, exitReason: null });
     }
 
+    const newlyPublished = status === "published" && listing.status !== "published";
     listing.status = status;
     if (status === "published" && listing.publishedAt === null) {
       listing.publishedAt = new Date();
     }
 
     await listingRepository.save(listing);
+    // Customers whose saved search matches are e-mailed (after the response).
+    if (newlyPublished) announceListing(id);
     // Marked sold by hand: the garage register is told (its car leaves the stock).
     if (status === "sold") await markListingVehicleSold(id, todayInBrussels());
     return toListingResponse(await loadOrFail(id));
