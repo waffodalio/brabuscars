@@ -30,7 +30,7 @@ export default function HomePage() {
         <HeroCarPhoto label={t.home.heroAlt} />
         <div className="chc-hero-content">
           <h1 className="chc-hero-title">{company?.name ?? "BrabusCars"}</h1>
-          <p className="chc-hero-lead">{t.home.title}</p>
+          <p className="chc-hero-lead">{t.home.title(company?.city ?? "")}</p>
           <div className="chc-hero-actions">
             <Link
               href={withLocale("/annonces")}
@@ -44,9 +44,6 @@ export default function HomePage() {
               </span>
             </Link>
             <Link href={withLocale("/trouver")} className="btn chc-hero-cta-ghost">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
-              </svg>
               {t.finder.cta}
             </Link>
           </div>

@@ -10,35 +10,44 @@
 :root {
   color-scheme: light;
 
-  /* Brand — indigo, with a violet gradient end for buttons/hero */
-  --bs-primary: #4f46e5;
-  --bs-primary-rgb: 79, 70, 229;
-  --bs-primary-text-emphasis: #3730a3;
-  --bs-primary-bg-subtle: #eeecfd;
-  --bs-primary-border-subtle: #c7c2f7;
-  --bs-link-color: #4f46e5;
-  --bs-link-color-rgb: 79, 70, 229;
-  --bs-link-hover-color: #3730a3;
+  /*
+   * Brand — ink black and a deep, slightly greyed navy on a neutral off-white: plain
+   * flat colours, like a printed brochure. Navy is the accent (links,
+   * badges, the short rule under titles); solid ink is the main button.
+   * No gradients, no coloured glows.
+   */
+  --chc-ink: #16171b;
+  --chc-ink-rgb: 22, 23, 27;
+  --chc-accent: #1f4b7a;
+  --bs-primary: #1f4b7a;
+  --bs-primary-rgb: 31, 75, 122;
+  --bs-primary-text-emphasis: #163657;
+  --bs-primary-bg-subtle: #e3eaf2;
+  --bs-primary-border-subtle: #b6c6d8;
+  --bs-link-color: #1f4b7a;
+  --bs-link-color-rgb: 31, 75, 122;
+  --bs-link-hover-color: #163657;
   --bs-link-decoration: none;
-  --chc-primary-gradient: linear-gradient(135deg, #6d28d9 0%, #4f46e5 55%, #2563eb 100%);
-  --chc-primary-glow: rgba(79, 70, 229, 0.35);
+  /* Kept as a token so every former gradient becomes the flat accent. */
+  --chc-primary-gradient: linear-gradient(var(--chc-accent), var(--chc-accent));
+  --chc-primary-glow: transparent;
 
-  /* Surfaces & text */
-  --bs-body-bg: #f5f6fb;
-  --bs-body-color: #1b1f24;
-  --bs-emphasis-color: #0e1013;
-  --bs-heading-color: #0e1013;
-  --bs-secondary-color: rgba(27, 31, 36, 0.6);
-  --bs-tertiary-bg: #eceef4;
-  --bs-border-color: #e3e5ee;
-  --bs-border-color-translucent: rgba(14, 16, 19, 0.08);
+  /* Surfaces & text — neutral off-white (no cream, no blue tint) */
+  --bs-body-bg: #f6f7f8;
+  --bs-body-color: #1d1e22;
+  --bs-emphasis-color: #16171b;
+  --bs-heading-color: #16171b;
+  --bs-secondary-color: rgba(29, 30, 34, 0.64);
+  --bs-tertiary-bg: #eef0f2;
+  --bs-border-color: #e1e4e8;
+  --bs-border-color-translucent: rgba(22, 23, 27, 0.1);
   --bs-card-bg: #ffffff;
 
-  /* Shape */
-  --bs-border-radius: 0.625rem;
-  --bs-border-radius-sm: 0.4rem;
-  --bs-border-radius-lg: 0.9rem;
-  --bs-border-radius-xl: 1.35rem;
+  /* Shape — squarer, like a printed brochure rather than an app store */
+  --bs-border-radius: 0.375rem;
+  --bs-border-radius-sm: 0.25rem;
+  --bs-border-radius-lg: 0.5rem;
+  --bs-border-radius-xl: 0.625rem;
 
   /* Type */
   --bs-body-font-family: var(--font-sans), system-ui, -apple-system,
@@ -46,48 +55,47 @@
   --bs-body-font-size: 0.97rem;
   --bs-body-line-height: 1.6;
 
-  /* App shadows — soft, layered, faintly tinted toward the ink colour */
-  --chc-shadow-sm: 0 1px 2px rgba(23, 24, 45, 0.05),
-    0 1px 1px rgba(23, 24, 45, 0.04);
-  --chc-shadow-md: 0 16px 32px -12px rgba(23, 24, 45, 0.16),
-    0 4px 10px -4px rgba(23, 24, 45, 0.08);
-  --chc-shadow-lg: 0 28px 60px -16px rgba(23, 24, 45, 0.28),
-    0 10px 24px -8px rgba(23, 24, 45, 0.14);
+  /* Shadows — barely there: borders do the separating */
+  --chc-shadow-sm: none;
+  --chc-shadow-md: 0 2px 6px rgba(22, 23, 27, 0.08);
+  --chc-shadow-lg: 0 8px 24px rgba(22, 23, 27, 0.14);
 }
 
 /* Dark mode — same variable set, overridden when the toggle picks "dark" */
 :root[data-bs-theme="dark"] {
   color-scheme: dark;
 
-  --bs-primary: #818cf8;
-  --bs-primary-rgb: 129, 140, 248;
-  --bs-primary-text-emphasis: #c7d0fb;
-  --bs-primary-bg-subtle: rgba(129, 140, 248, 0.16);
-  --bs-primary-border-subtle: rgba(129, 140, 248, 0.35);
-  --bs-link-color: #a5b0fa;
-  --bs-link-color-rgb: 165, 176, 250;
-  --bs-link-hover-color: #c7d0fb;
-  --chc-primary-gradient: linear-gradient(135deg, #8b5cf6 0%, #818cf8 55%, #60a5fa 100%);
-  --chc-primary-glow: rgba(129, 140, 248, 0.3);
+  /* Ink and background swap places; the navy is lifted to stay readable. */
+  --chc-ink: #f4f5f6;
+  --chc-ink-rgb: 244, 245, 246;
+  --chc-accent: #86aad3;
+  --bs-primary: #86aad3;
+  --bs-primary-rgb: 134, 170, 211;
+  --bs-primary-text-emphasis: #bcd0e7;
+  --bs-primary-bg-subtle: rgba(134, 170, 211, 0.15);
+  --bs-primary-border-subtle: rgba(134, 170, 211, 0.4);
+  --bs-link-color: #9dbbdf;
+  --bs-link-color-rgb: 157, 187, 223;
+  --bs-link-hover-color: #bcd0e7;
+  --chc-primary-gradient: linear-gradient(var(--chc-accent), var(--chc-accent));
+  --chc-primary-glow: transparent;
 
-  --bs-body-bg: #0b0e16;
-  --bs-body-color: #e7e9f2;
-  --bs-emphasis-color: #f8f9fc;
-  --bs-heading-color: #f8f9fc;
-  --bs-secondary-color: rgba(231, 233, 242, 0.62);
-  --bs-tertiary-bg: #171c28;
-  --bs-border-color: #262c3b;
-  --bs-border-color-translucent: rgba(255, 255, 255, 0.08);
-  --bs-card-bg: #131824;
+  --bs-body-bg: #131416;
+  --bs-body-color: #e6e7e9;
+  --bs-emphasis-color: #f4f5f6;
+  --bs-heading-color: #f4f5f6;
+  --bs-secondary-color: rgba(230, 231, 233, 0.64);
+  --bs-tertiary-bg: #1e1f22;
+  --bs-border-color: #2e3034;
+  --bs-border-color-translucent: rgba(255, 255, 255, 0.09);
+  --bs-card-bg: #1a1b1e;
 
-  --chc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.32);
-  --chc-shadow-md: 0 18px 36px -12px rgba(0, 0, 0, 0.55),
-    0 6px 14px -6px rgba(0, 0, 0, 0.4);
-  --chc-shadow-lg: 0 30px 64px -16px rgba(0, 0, 0, 0.65),
-    0 12px 28px -8px rgba(0, 0, 0, 0.5);
+  --chc-shadow-sm: none;
+  --chc-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.4);
+  --chc-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 :root[data-bs-theme="dark"] .chc-navbar {
-  background-color: rgba(11, 14, 22, 0.82);
+  background-color: rgba(19, 20, 22, 0.9);
 }
 :root[data-bs-theme="dark"] .chc-spec {
   color: var(--bs-body-color);
@@ -167,12 +175,6 @@ footer {
 body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  background-image: radial-gradient(
-    60rem 32rem at 100% -10%,
-    rgba(var(--bs-primary-rgb), 0.08),
-    transparent 60%
-  );
-  background-repeat: no-repeat;
 }
 
 h1, h2, h3, h4, h5, h6,
@@ -192,27 +194,31 @@ a:hover {
 .btn-lg {
   --bs-btn-border-radius: var(--bs-border-radius-lg);
 }
+/* Main button: solid ink (near-white in dark mode), navy on hover — flat. */
 .btn-primary {
-  --bs-btn-border-color: transparent;
-  --bs-btn-hover-border-color: transparent;
-  --bs-btn-active-border-color: transparent;
-  background-image: var(--chc-primary-gradient);
-  border: 0;
-  box-shadow: 0 6px 16px -6px var(--chc-primary-glow);
-  transition: box-shadow 0.2s ease, transform 0.15s ease, filter 0.2s ease;
+  --bs-btn-color: var(--bs-body-bg);
+  --bs-btn-bg: var(--chc-ink);
+  --bs-btn-border-color: var(--chc-ink);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--chc-accent);
+  --bs-btn-hover-border-color: var(--chc-accent);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--bs-primary-text-emphasis);
+  --bs-btn-active-border-color: var(--bs-primary-text-emphasis);
+  --bs-btn-disabled-color: var(--bs-body-bg);
+  --bs-btn-disabled-bg: var(--chc-ink);
+  --bs-btn-disabled-border-color: var(--chc-ink);
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
 }
-.btn-primary:hover,
-.btn-primary:focus-visible {
-  filter: brightness(1.06);
-  box-shadow: 0 10px 22px -6px var(--chc-primary-glow);
-  transform: translateY(-1px);
-}
-.btn-primary:active {
-  transform: translateY(0);
-  filter: brightness(0.97);
-}
-.btn:active {
-  transform: scale(0.97);
+.btn-outline-primary {
+  --bs-btn-color: var(--chc-ink);
+  --bs-btn-border-color: var(--chc-ink);
+  --bs-btn-hover-color: var(--bs-body-bg);
+  --bs-btn-hover-bg: var(--chc-ink);
+  --bs-btn-hover-border-color: var(--chc-ink);
+  --bs-btn-active-color: var(--bs-body-bg);
+  --bs-btn-active-bg: var(--chc-ink);
+  --bs-btn-active-border-color: var(--chc-ink);
 }
 
 .card {
@@ -223,9 +229,10 @@ a:hover {
   box-shadow: var(--chc-shadow-sm);
 }
 
+/* Inputs: rounded corners (softer than the squared buttons and cards). */
 .form-control,
 .form-select {
-  --bs-border-radius: 0.55rem;
+  --bs-border-radius: 0.625rem;
   background-color: var(--bs-tertiary-bg);
 }
 .form-control:focus,
@@ -658,7 +665,7 @@ a:hover .chc-logo-word::after {
   font-size: 0.9rem;
   font-weight: 600;
   padding: 0.25rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   background: rgba(0, 0, 0, 0.45);
 }
 .chc-lightbox__close,
@@ -879,7 +886,7 @@ a:hover .chc-logo-word::after {
   min-width: 1.1rem;
   height: 1.1rem;
   padding: 0 0.3rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.65rem;
   font-weight: 800;
   line-height: 1.1rem;
@@ -910,7 +917,7 @@ a:hover .chc-logo-word::after {
   align-items: center;
   gap: 0.3rem;
   padding: 0.2rem 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -1028,7 +1035,7 @@ a:hover .chc-logo-word::after {
   font-weight: 600;
   color: #35404d;
   background: var(--bs-tertiary-bg);
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   white-space: nowrap;
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
@@ -1116,7 +1123,7 @@ a:hover .chc-logo-word::after {
   width: 3rem;
   height: 4px;
   margin: 0.85rem 0 0 auto;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   background: var(--chc-primary-gradient);
 }
 .chc-hero-lead {
@@ -1132,20 +1139,20 @@ a:hover .chc-logo-word::after {
   gap: 0.75rem;
   padding: 0.45rem 0.45rem 0.45rem 1.4rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-weight: 700;
   white-space: nowrap;
-  color: #1e1b4b;
+  color: var(--chc-ink);
   background: #fff;
   box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .chc-hero-cta:hover,
 .chc-hero-cta:focus-visible {
-  color: #1e1b4b;
+  color: var(--chc-ink);
   background: #fff;
   transform: translateY(-2px);
-  box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.7), 0 0 0 3px rgba(139, 92, 246, 0.55);
+  box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.7), 0 0 0 3px rgba(var(--bs-primary-rgb), 0.55);
 }
 .chc-hero-cta-arrow {
   display: inline-grid;
@@ -1163,7 +1170,7 @@ a:hover .chc-logo-word::after {
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
   border: 1px solid rgba(255, 255, 255, 0.55);
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-weight: 700;
   white-space: nowrap;
   color: #fff;
@@ -1253,7 +1260,7 @@ a:hover .chc-logo-word::after {
   gap: 0.4rem;
   height: 2.1rem;
   padding: 0 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -1553,17 +1560,6 @@ a:hover .chc-logo-word::after {
   background: var(--bs-tertiary-bg);
   border-top: 1px solid var(--bs-border-color);
 }
-/* A faint brand tint fading down from the top edge */
-.chc-footer::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 16rem;
-  z-index: -1;
-  background: linear-gradient(180deg, var(--bs-primary-bg-subtle), transparent);
-  opacity: 0.6;
-  pointer-events: none;
-}
 
 /* Call-to-action band, first block of the footer: a quiet tinted card.
    Mobile: stacked, full-width buttons. Desktop: text left, buttons right. */
@@ -1594,7 +1590,7 @@ a:hover .chc-logo-word::after {
   gap: 0.6rem;
 }
 .chc-footer-cta .btn {
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   padding-inline: 1.35rem;
 }
 @media (min-width: 576px) {
@@ -1699,7 +1695,7 @@ a:hover .chc-logo-word::after {
   display: inline-block;
   margin-top: 0.4rem;
   padding: 0.15rem 0.65rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--bs-primary-text-emphasis);
@@ -1730,23 +1726,6 @@ a:hover .chc-logo-word::after {
 }
 
 /* Oversized wordmark, fading out — decoration behind the bottom bar */
-.chc-footer-wordmark {
-  margin: 1rem 0 -0.12em;
-  font-size: clamp(3.5rem, 15vw, 11rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  white-space: nowrap;
-  text-align: center;
-  color: transparent;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--bs-primary) 9%, transparent), transparent);
-  background-clip: text;
-  -webkit-background-clip: text;
-  user-select: none;
-  pointer-events: none;
-  overflow: hidden;
-}
-
 .chc-footer-bottom {
   position: relative;
   display: flex;
@@ -1883,7 +1862,7 @@ a:hover .chc-logo-word::after {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 0.15rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   color: var(--bs-primary-text-emphasis);
   background: var(--bs-primary-bg-subtle);
   vertical-align: middle;
@@ -2071,7 +2050,7 @@ a:hover .chc-logo-word::after {
   align-items: center;
   gap: 0.35rem;
   padding: 0.2rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.74rem;
   font-weight: 700;
 }
@@ -2100,7 +2079,7 @@ a:hover .chc-logo-word::after {
   align-items: center;
   gap: 0.45rem;
   padding: 0.25rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-weight: 600;
   text-decoration: none;
   color: var(--bs-secondary-color);
@@ -2304,7 +2283,7 @@ a:hover .chc-logo-word::after {
 .chc-stats-toolbar .btn {
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
 }
 
 /* Segmented control (period, measure, grouping) */
@@ -2313,13 +2292,13 @@ a:hover .chc-logo-word::after {
   flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   background: var(--bs-tertiary-bg);
   border: 1px solid var(--bs-border-color);
 }
 .chc-segmented button {
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   padding: 0.2rem 0.75rem;
   font-size: 0.8rem;
   font-weight: 600;
@@ -2361,14 +2340,14 @@ a:hover .chc-logo-word::after {
   padding: 0.35rem;
   margin-bottom: 0.5rem;
   border: 1px solid var(--bs-border-color);
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   background: color-mix(in srgb, var(--bs-body-bg) 85%, transparent);
   backdrop-filter: blur(10px);
 }
 .chc-stats-nav a {
   flex: 0 0 auto;
   padding: 0.3rem 0.9rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
@@ -2398,7 +2377,7 @@ a:hover .chc-logo-word::after {
   content: "";
   width: 4px;
   height: 1.1em;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   background-image: var(--chc-primary-gradient);
 }
 .chc-stats-section p {
@@ -2507,7 +2486,7 @@ a:hover .chc-logo-word::after {
   align-items: center;
   gap: 0.15rem;
   padding: 0.1rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.74rem;
   font-weight: 700;
   white-space: nowrap;
@@ -2616,14 +2595,14 @@ a:hover .chc-logo-word::after {
 .chc-bar-track {
   height: 6px;
   margin-top: 0.35rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   background: var(--bs-tertiary-bg);
   overflow: hidden;
 }
 .chc-bar-fill {
   height: 100%;
   min-width: 4px;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   background: var(--bs-primary);
   transform-origin: left;
   animation: chc-grow-x 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -2836,7 +2815,7 @@ a:hover .chc-logo-word::after {
   font-size: 0.85rem;
   padding: 0.25rem 0.65rem 0.25rem 0.3rem;
   border: 1px solid var(--bs-border-color);
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   background: var(--bs-body-bg);
 }
 
@@ -2885,7 +2864,7 @@ a:hover .chc-logo-word::after {
   max-width: 100%;
   padding: 0.15rem 0.75rem 0.15rem 0.15rem;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .chc-account-toggle::after {
@@ -3119,7 +3098,7 @@ a:hover .chc-logo-word::after {
   font-size: 1.15rem;
   line-height: 1;
   padding: 0.15rem 0.3rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
 }
 .chc-range-combo-clear:hover,
 .chc-range-combo-clear:focus-visible {
@@ -3152,7 +3131,7 @@ a:hover .chc-logo-word::after {
   font-weight: 600;
   color: var(--bs-primary-text-emphasis);
   background: var(--bs-primary-bg-subtle);
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
 }
 
 .chc-my-resa li {
@@ -3187,7 +3166,7 @@ a:hover .chc-logo-word::after {
   min-width: 1.3rem;
   margin-left: 0.35rem;
   padding: 0 0.35rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.7rem;
   line-height: 1.3rem;
   text-align: center;
@@ -3214,7 +3193,7 @@ a:hover .chc-logo-word::after {
   margin-bottom: 1rem;
   padding: 0.3rem 0.8rem 0.3rem 0.6rem;
   border: 1px solid var(--bs-border-color);
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--bs-secondary-color);
@@ -3598,7 +3577,7 @@ a:hover .chc-logo-word::after {
   max-width: calc(100vw - 2rem);
   padding: 0.5rem 0.55rem 0.5rem 0.6rem;
   border: 1px solid var(--bs-border-color);
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   background: color-mix(in srgb, var(--bs-body-bg) 88%, transparent);
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
@@ -3677,7 +3656,7 @@ a:hover .chc-logo-word::after {
   color: var(--bs-danger);
 }
 .chc-compare-tray-go {
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   padding-inline: 1rem;
 }
 @media (max-width: 575.98px) {
@@ -3820,7 +3799,7 @@ a:hover .chc-logo-word::after {
   display: inline-block;
   margin-left: 0.45rem;
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.65rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -3885,7 +3864,7 @@ a:hover .chc-logo-word::after {
   display: inline-block;
   margin-left: 0.4rem;
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.7rem;
   font-weight: 700;
   vertical-align: middle;
@@ -3905,7 +3884,7 @@ a:hover .chc-logo-word::after {
 }
 .chc-compare-strength {
   padding: 0.1rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-weight: 600;
   color: var(--bs-success-text-emphasis);
   background: var(--bs-success-bg-subtle);
@@ -3956,7 +3935,7 @@ a:hover .chc-logo-word::after {
 }
 .chc-finder-progress span {
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   background: var(--bs-tertiary-bg);
   transition: background 0.35s ease;
 }
@@ -4067,7 +4046,7 @@ a:hover .chc-logo-word::after {
 }
 .chc-finder-chip {
   padding: 0.25rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--bs-primary-text-emphasis);
@@ -4083,7 +4062,7 @@ a:hover .chc-logo-word::after {
   right: 0.6rem;
   z-index: 3;
   padding: 0.25rem 0.65rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.75rem;
   font-weight: 800;
   color: #fff;
@@ -4147,7 +4126,7 @@ a:hover .chc-logo-word::after {
 .chc-form-section-count {
   min-width: 1.4rem;
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.72rem;
   text-align: center;
   color: #fff;
@@ -4164,7 +4143,7 @@ a:hover .chc-logo-word::after {
   gap: 0.4rem;
   padding: 0.38rem 0.8rem 0.38rem 0.45rem;
   border: 1px solid var(--bs-border-color);
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--bs-body-color);
@@ -4234,7 +4213,7 @@ a:hover .chc-logo-word::after {
   box-shadow: 0 0 0 3px var(--bs-primary-bg-subtle);
 }
 .chc-preset-btn {
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.75rem;
 }
 
@@ -4251,7 +4230,7 @@ a:hover .chc-logo-word::after {
   align-items: center;
   gap: 0.35rem;
   padding: 0.3rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -4383,7 +4362,7 @@ a:hover .chc-logo-word::after {
 }
 .chc-actionbar-btn {
   flex: none;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   padding-inline: 1rem;
   font-weight: 700;
 }
@@ -4400,7 +4379,7 @@ a:hover .chc-logo-word::after {
 /* Billing traceability: search box, links from a listing to its sale files */
 .chc-sales-search {
   width: min(100%, 300px);
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
 }
 .chc-sale-links {
   display: flex;
@@ -4433,7 +4412,7 @@ a:hover .chc-logo-word::after {
    sticky side column (amounts, documents, buyer, vehicle)
    --------------------------------------------------------------------------- */
 .chc-sale-hero {
-  --chc-hero-accent: #6366f1;
+  --chc-hero-accent: var(--bs-primary);
   position: relative;
   display: flex;
   flex-wrap: wrap;
@@ -4447,34 +4426,34 @@ a:hover .chc-logo-word::after {
   color: #fff;
   background:
     radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 55%),
-    linear-gradient(135deg, #312e81 0%, #4338ca 45%, #2563eb 100%);
+    linear-gradient(135deg, var(--chc-ink) 0%, var(--bs-primary) 45%, var(--bs-primary) 100%);
   box-shadow: 0 24px 48px -24px rgba(49, 46, 129, 0.7);
 }
 /* Paid: calm, light lavender banner in the site's indigo / violet family */
 .chc-sale-hero--paid {
-  --chc-hero-accent: #6366f1;
-  color: #1e1b4b;
-  border: 1px solid rgba(99, 102, 241, 0.18);
+  --chc-hero-accent: var(--bs-primary);
+  color: var(--chc-ink);
+  border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
   background:
-    radial-gradient(120% 140% at 100% 0%, rgba(167, 139, 250, 0.28) 0%, transparent 55%),
-    linear-gradient(135deg, #eef2ff 0%, #f5f3ff 55%, #eff6ff 100%);
-  box-shadow: 0 20px 44px -28px rgba(79, 70, 229, 0.45);
+    radial-gradient(120% 140% at 100% 0%, rgba(var(--bs-primary-rgb), 0.28) 0%, transparent 55%),
+    linear-gradient(135deg, var(--bs-primary-bg-subtle) 0%, var(--bs-primary-bg-subtle) 55%, var(--bs-primary-bg-subtle) 100%);
+  box-shadow: 0 20px 44px -28px rgba(var(--bs-primary-rgb), 0.45);
 }
 .chc-sale-hero--paid .chc-sale-hero-title {
-  color: #1e1b4b;
+  color: var(--chc-ink);
 }
 .chc-sale-hero--paid .chc-sale-hero-eyebrow,
 .chc-sale-hero--paid .chc-sale-hero-sub {
-  color: #3730a3;
+  color: var(--chc-ink);
 }
 .chc-sale-hero--paid .chc-steps--hero {
-  color: #4338ca;
+  color: var(--bs-primary);
 }
 .chc-sale-hero--paid .chc-steps--hero li + li::before {
-  border-top-color: rgba(99, 102, 241, 0.3);
+  border-top-color: rgba(var(--bs-primary-rgb), 0.3);
 }
 .chc-sale-hero--paid .chc-steps--hero .is-current {
-  color: #1e1b4b;
+  color: var(--chc-ink);
 }
 .chc-sale-hero--paid .chc-steps--hero .is-current .chc-steps-dot,
 .chc-sale-hero--paid .chc-steps--hero .is-done .chc-steps-dot {
@@ -4484,17 +4463,17 @@ a:hover .chc-logo-word::after {
   background-image: var(--chc-primary-gradient);
 }
 .chc-sale-hero--paid .chc-sale-ring {
-  --chc-ring-color: #6366f1;
+  --chc-ring-color: var(--bs-primary);
 }
 .chc-sale-hero--paid .chc-sale-ring::before {
-  background: conic-gradient(#8b5cf6, #6366f1, #3b82f6, #8b5cf6);
+  background: conic-gradient(var(--bs-primary), var(--bs-primary), var(--bs-primary), var(--bs-primary));
 }
 :root[data-bs-theme="dark"] .chc-sale-hero--paid {
   color: #fff;
-  border-color: rgba(129, 140, 248, 0.3);
+  border-color: rgba(var(--bs-primary-rgb), 0.3);
   background:
-    radial-gradient(120% 140% at 100% 0%, rgba(167, 139, 250, 0.25) 0%, transparent 55%),
-    linear-gradient(135deg, rgba(79, 70, 229, 0.28) 0%, rgba(124, 58, 237, 0.18) 60%, rgba(37, 99, 235, 0.2) 100%);
+    radial-gradient(120% 140% at 100% 0%, rgba(var(--bs-primary-rgb), 0.25) 0%, transparent 55%),
+    linear-gradient(135deg, rgba(var(--bs-primary-rgb), 0.28) 0%, rgba(var(--bs-primary-rgb), 0.18) 60%, rgba(var(--bs-primary-rgb), 0.2) 100%);
 }
 :root[data-bs-theme="dark"] .chc-sale-hero--paid .chc-sale-hero-title,
 :root[data-bs-theme="dark"] .chc-sale-hero--paid .chc-steps--hero .is-current {
@@ -4503,7 +4482,7 @@ a:hover .chc-logo-word::after {
 :root[data-bs-theme="dark"] .chc-sale-hero--paid .chc-sale-hero-eyebrow,
 :root[data-bs-theme="dark"] .chc-sale-hero--paid .chc-sale-hero-sub,
 :root[data-bs-theme="dark"] .chc-sale-hero--paid .chc-steps--hero {
-  color: #c7d2fe;
+  color: var(--bs-primary-border-subtle);
 }
 .chc-sale-hero--draft {
   background:
@@ -4549,7 +4528,7 @@ a:hover .chc-logo-word::after {
   color: #fff;
 }
 .chc-steps--hero .is-current .chc-steps-dot {
-  color: #1e1b4b;
+  color: var(--chc-ink);
   background: #fff;
   background-image: none;
 }
@@ -4693,7 +4672,7 @@ a:hover .chc-logo-word::after {
   align-items: center;
   gap: 0.3rem;
   padding: 0.15rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--bs-secondary-color);
@@ -4748,7 +4727,7 @@ a:hover .chc-logo-word::after {
 }
 .chc-doc-chip {
   padding: 0.1rem 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -4781,7 +4760,7 @@ a:hover .chc-logo-word::after {
   align-items: center;
   gap: 0.55rem;
   padding: 0.45rem 1.1rem 0.45rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.9rem;
 }
 .chc-new-btn-icon {
@@ -4841,14 +4820,14 @@ a:hover .chc-logo-word::after {
 .chc-pay-progress {
   height: 6px;
   margin-top: 0.35rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
 }
 .chc-status-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   padding: 0.2rem 0.65rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
@@ -4864,7 +4843,7 @@ a:hover .chc-logo-word::after {
   gap: 0.5rem;
   padding: 0.3rem 0.85rem;
   border: 1px solid var(--bs-border-color);
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.85rem;
   background: var(--bs-body-bg);
 }
@@ -5008,7 +4987,7 @@ a:hover .chc-logo-word::after {
 }
 .chc-sale-bar {
   height: 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
 }
 .chc-sale-bar .progress-bar {
   background-image: var(--chc-primary-gradient);
@@ -5144,7 +5123,7 @@ a:hover .chc-logo-word::after {
   font-size: 1.15rem;
 }
 .chc-sale-hero--paid .chc-stock-days {
-  border-color: rgba(99, 102, 241, 0.35);
+  border-color: rgba(var(--bs-primary-rgb), 0.35);
 }
 .chc-stock-specs {
   display: grid;
@@ -5240,7 +5219,7 @@ a:hover .chc-logo-word::after {
 .chc-picker-badge {
   display: inline-block;
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.65rem;
   font-weight: 700;
   color: var(--bs-secondary-color);
@@ -5284,7 +5263,7 @@ a:hover .chc-logo-word::after {
 /* New listing — pick the car (cards), then its summary above the form */
 .chc-car-search {
   max-width: 520px;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
 }
 .chc-car-grid {
   display: grid;
@@ -5355,7 +5334,7 @@ a:hover .chc-logo-word::after {
 }
 .chc-vehicle-summary-facts span {
   padding: 0.15rem 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.78rem;
   font-weight: 600;
   background: var(--bs-tertiary-bg);
@@ -5459,7 +5438,7 @@ a:hover .chc-logo-word::after {
   left: 0.4rem;
   bottom: 0.4rem;
   padding: 0.1rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius);
   font-size: 0.68rem;
   font-weight: 700;
   color: #fff;
@@ -5790,4 +5769,133 @@ fieldset:disabled .btn,
    c'est pointer-events: none qui empêche le clic. */
 button.btn:disabled {
   pointer-events: auto;
+}
+
+/* ---------------------------------------------------------------------------
+   Identité — the logo's style everywhere it shows: ink wordmark in wide
+   capitals with a short accent rule (like the logo), squared buttons instead of
+   pills, no glass, no glow, no lift on hover.
+   --------------------------------------------------------------------------- */
+.chc-brand,
+.chc-logo-word {
+  background-image: none;
+  color: var(--chc-ink) !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+.chc-logo-word {
+  font-size: 1.05rem;
+}
+.chc-logo-word::after {
+  height: 2px;
+  border-radius: 0;
+  background-image: none;
+  background-color: var(--chc-accent);
+}
+.chc-logo-badge {
+  transform: none;
+  border-color: transparent;
+  background: transparent;
+  padding: 0;
+}
+.chc-logo-badge img {
+  transform: none;
+}
+a:hover .chc-logo-badge {
+  transform: none;
+}
+.chc-navbar .nav-link:hover,
+.chc-navbar .nav-link:focus-visible {
+  transform: none;
+  color: var(--chc-accent);
+}
+
+/* Home banner: the photo, a plain dark veil, square corners, flat buttons. */
+.chc-hero {
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: none;
+  background: #111214;
+}
+.chc-hero-bg {
+  filter: none;
+}
+.chc-hero-veil {
+  background:
+    linear-gradient(270deg, rgba(12, 12, 14, 0.82) 0%, rgba(12, 12, 14, 0.5) 40%, rgba(12, 12, 14, 0.12) 100%),
+    linear-gradient(0deg, rgba(12, 12, 14, 0.45) 0%, rgba(12, 12, 14, 0) 45%);
+}
+.chc-hero-title {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.chc-hero-title::after {
+  height: 2px;
+  border-radius: 0;
+  background: var(--chc-accent);
+}
+.chc-hero-lead {
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+  font-weight: 600;
+  color: #fff;
+}
+.chc-hero-cta,
+.chc-hero-cta-ghost {
+  border-radius: var(--bs-border-radius);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.chc-hero-cta {
+  padding: 0.7rem 1.25rem;
+  /* On the photo the button stays white with ink text in both themes. */
+  color: #16171b;
+}
+.chc-hero-cta-arrow {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--chc-accent);
+}
+.chc-hero-cta:hover,
+.chc-hero-cta:focus-visible {
+  transform: none;
+  box-shadow: none;
+  color: #fff;
+  /* On the photo: the deep navy in both themes. */
+  background: #1f4b7a;
+}
+.chc-hero-cta:hover .chc-hero-cta-arrow,
+.chc-hero-cta:focus-visible .chc-hero-cta-arrow {
+  color: #fff;
+}
+.chc-hero-cta-ghost {
+  background: transparent;
+}
+.chc-hero-cta-ghost:hover,
+.chc-hero-cta-ghost:focus-visible {
+  transform: none;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Footer: plain band — no tinted fade, no giant faded wordmark, flat CTA. */
+.chc-footer-cta {
+  border-radius: var(--bs-border-radius-lg);
+  border-color: var(--bs-border-color);
+  border-left: 3px solid var(--chc-accent);
+  background: var(--bs-card-bg);
+}
+.chc-footer-contact-icon {
+  width: 1.5rem;
+  background: none;
+  color: var(--chc-accent);
+}
+
+/* Dark mode: the lifted navy is light, so text on it is ink, not white. */
+:root[data-bs-theme="dark"] .btn-primary {
+  --bs-btn-hover-color: #16171b;
+  --bs-btn-active-color: #16171b;
 }

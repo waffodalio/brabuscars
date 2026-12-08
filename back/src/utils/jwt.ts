@@ -1,6 +1,7 @@
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { env } from "../config/env";
 import { USER_ROLES, type UserRole } from "../entities/User";
+import { sessionExpiry } from "./sessionRenewal";
 
 /** Only HMAC-SHA256 is accepted — prevents algorithm-confusion attacks. */
 const ALGORITHM = "HS256" as const;
@@ -18,18 +19,33 @@ export interface AuthTokenPayload {
   mfa?: boolean;
   /** Issued-at (seconds), set on verified tokens only. */
   iat?: number;
+  /** Expiry (seconds), set on verified tokens only. */
+  exp?: number;
+  /**
+   * Sign-in time (seconds): kept when the token is renewed, so a session
+   * never outlives `SESSION_MAX_AGE`. A new sign-in when absent.
+   */
+  auth?: number;
 }
 
-/** Signs a short-lived authentication token for the given user. */
+/**
+ * Signs an authentication token for the given user: valid `JWT_EXPIRES_IN`,
+ * never past `SESSION_MAX_AGE` after the sign-in (see `sessionRenewal`).
+ */
 export function signAuthToken(payload: AuthTokenPayload): string {
+  const now = Math.floor(Date.now() / 1000);
+  const auth = payload.auth ?? now;
   const options: SignOptions = {
     algorithm: ALGORITHM,
     subject: String(payload.sub),
-    expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
   };
-  const claims = payload.mfa
-    ? { role: payload.role, mfa: true }
-    : { role: payload.role };
+  const claims = {
+    role: payload.role,
+    ...(payload.mfa ? { mfa: true } : {}),
+    auth,
+    iat: now,
+    exp: sessionExpiry(auth, now),
+  };
   return jwt.sign(claims, env.JWT_SECRET, options);
 }
 
@@ -57,6 +73,9 @@ export function verifyAuthToken(token: string): AuthTokenPayload {
     role: decoded.role as UserRole,
     mfa: decoded.mfa === true,
     iat: typeof decoded.iat === "number" ? decoded.iat : undefined,
+    exp: typeof decoded.exp === "number" ? decoded.exp : undefined,
+    // Tokens issued before the sliding session: their sign-in is their issue time.
+    auth: typeof decoded.auth === "number" ? decoded.auth : typeof decoded.iat === "number" ? decoded.iat : undefined,
   };
 }
 

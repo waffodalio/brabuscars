@@ -6,10 +6,15 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { onSessionEnd } from "@/services/apiClient";
 import { authService } from "@/services/authService";
+import { invalidateQueries } from "@/utils/queryCache";
+import { setReturnPath } from "@/utils/returnPath";
+import { SESSION_RECHECK_MS, isPrivatePath } from "@/utils/sessionEnd";
 import type {
   AuthUser,
   Credentials,
@@ -22,6 +27,11 @@ interface AuthContextValue {
   user: AuthUser | null;
   /** True while the existing session is being checked on first load. */
   initializing: boolean;
+  /**
+   * The session ended on its own (expired, revoked…) while the user was
+   * signed in — the login page says so. Reset by the next sign-in.
+   */
+  sessionExpired: boolean;
   /** `admin` or `super_admin`. */
   isAdmin: boolean;
   isSuperAdmin: boolean;
@@ -40,6 +50,12 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [initializing, setInitializing] = useState(true);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  /** Latest user, for the listeners below (registered once). */
+  const userRef = useRef<AuthUser | null>(null);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   useEffect(() => {
     // The session cookie (if any) is sent automatically.
@@ -48,6 +64,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(setUser)
       .catch(() => setUser(null))
       .finally(() => setInitializing(false));
+  }, []);
+
+  // The API says the session is gone (expired after JWT_EXPIRES_IN, password
+  // reset, account deleted…) while the app still shows the user signed in:
+  // sign them out here too — otherwise admin pages keep showing cached data,
+  // and each action fails with « Session expirée » while the page seems to
+  // work. On a private page its guard sends them to the login page, and they
+  // come back here afterwards; on a public page they carry on as a visitor.
+  useEffect(
+    () =>
+      onSessionEnd(() => {
+        if (!userRef.current) return; // no session to lose (startup, login form…)
+        userRef.current = null;
+        const { pathname, search } = window.location;
+        if (isPrivatePath(pathname)) setReturnPath(pathname + search);
+        invalidateQueries(); // drafts, sales… an admin saw must not stay readable
+        setSessionExpired(true);
+        setUser(null);
+      }),
+    [],
+  );
+
+  // A tab left open (overnight…) is re-checked when it comes back to the
+  // foreground, so an ended session shows at once rather than at the next
+  // click. A failure goes through the listener above; a role change applies.
+  useEffect(() => {
+    let lastCheck = Date.now();
+    const recheck = () => {
+      if (document.visibilityState !== "visible" || !userRef.current) return;
+      if (Date.now() - lastCheck < SESSION_RECHECK_MS) return;
+      lastCheck = Date.now();
+      authService
+        .me()
+        .then((fresh) => {
+          const current = userRef.current;
+          if (current && (fresh.id !== current.id || fresh.role !== current.role)) setUser(fresh);
+        })
+        .catch(() => undefined);
+    };
+    document.addEventListener("visibilitychange", recheck);
+    window.addEventListener("focus", recheck);
+    return () => {
+      document.removeEventListener("visibilitychange", recheck);
+      window.removeEventListener("focus", recheck);
+    };
   }, []);
 
   const login = useCallback(
@@ -59,6 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           enrollmentRequired: result.enrollmentRequired,
         };
       }
+      setSessionExpired(false);
       setUser(result);
       return { mfaRequired: false };
     },
@@ -69,12 +131,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const verifyMfa = useCallback(async (code: string) => {
     const { user: verified, recoveryCodes } = await authService.mfaVerify(code);
+    setSessionExpired(false);
     setUser(verified);
     return recoveryCodes;
   }, []);
 
   const register = useCallback(async (input: RegisterInput) => {
-    setUser(await authService.register(input));
+    const created = await authService.register(input);
+    setSessionExpired(false);
+    setUser(created);
   }, []);
 
   const logout = useCallback(async () => {
@@ -86,6 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       initializing,
+      sessionExpired,
       isAdmin: user?.role === "admin" || user?.role === "super_admin",
       isSuperAdmin: user?.role === "super_admin",
       login,
@@ -97,6 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [
       user,
       initializing,
+      sessionExpired,
       login,
       startMfaEnrollment,
       verifyMfa,

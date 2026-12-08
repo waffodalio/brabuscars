@@ -44,6 +44,16 @@ export function setAuthCookies(res: Response, token: string): string {
 }
 
 /**
+ * Renewed session (sliding): new token, same CSRF value — requests already
+ * in flight still carry the current one, and the front may hold it in
+ * memory — with both cookies lasting as long as the new token.
+ */
+export function renewAuthCookies(res: Response, token: string, maxAgeMs: number, csrfToken: string | undefined): void {
+  res.cookie(AUTH_COOKIE, token, { ...baseOptions, maxAge: maxAgeMs, httpOnly: true });
+  if (csrfToken) res.cookie(CSRF_COOKIE, csrfToken, { ...baseOptions, maxAge: maxAgeMs, httpOnly: false });
+}
+
+/**
  * Password accepted, second factor pending: drops any previous session and
  * sets the short-lived httpOnly 2FA-pending cookie instead. The CSRF cookie
  * is left untouched (the `/auth/mfa/*` calls are CSRF-checked).
@@ -93,6 +103,19 @@ export function setOAuthStateCookie(res: Response, token: string): void {
 
 export function clearOAuthStateCookie(res: Response): void {
   res.clearCookie(OAUTH_COOKIE, oauthCookieOptions);
+}
+
+/**
+ * Response header telling the front that the session cookie it sent is no
+ * longer valid (expired, revoked…) on a route that still answers without a
+ * session (`optionalAuthenticate`): the visitor gets the public answer, and
+ * the front must not keep showing them as signed in.
+ */
+export const SESSION_EXPIRED_HEADER = "X-Session-Expired";
+
+/** Drops a dead session cookie (the CSRF cookie stays: it carries no session). */
+export function clearAuthCookie(res: Response): void {
+  res.clearCookie(AUTH_COOKIE, { path: "/", sameSite: "lax", secure: isProduction, httpOnly: true });
 }
 
 export function clearAuthCookies(res: Response): void {

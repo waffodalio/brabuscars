@@ -131,6 +131,7 @@ DB_PASSWORD=
 DB_DATABASE=chcars_dev
 JWT_SECRET=chcars_dev_only_not_a_real_secret_change_in_prod
 JWT_EXPIRES_IN=1d
+SESSION_MAX_AGE=7d
 MFA_ENCRYPTION_KEY=<64 caractères hex : openssl rand -hex 32>
 # Connexion Google (optionnelle — bouton masqué si vide) : secrets dans .env.development.local
 GOOGLE_CLIENT_ID=
@@ -149,9 +150,9 @@ MAX_UPLOAD_BYTES=15728640
 MAX_IMAGES_PER_LISTING=20
 COMPANY_NAME=BrabusCars
 COMPANY_ADDRESS=12 avenue de l'Automobile
-COMPANY_POSTAL_CODE=69003
-COMPANY_CITY=Lyon
-COMPANY_COUNTRY=France
+COMPANY_POSTAL_CODE=1000
+COMPANY_CITY=Bruxelles
+COMPANY_COUNTRY=Belgique
 COMPANY_PHONE=+33 4 78 00 00 00
 COMPANY_EMAIL=contact@brabuscars.be
 COMPANY_HOURS=Du lundi au samedi, 9h–19h
@@ -182,7 +183,7 @@ et vivre dans `back/.env.production.local`.
 | `CORS_ORIGIN` | origine exacte autorisée (le frontend) |
 | `TRUST_PROXY` | nombre de reverse proxies devant l'API (0 en local) |
 | `DB_HOST` / `DB_PORT` / `DB_USERNAME` / `DB_PASSWORD` / `DB_DATABASE` | connexion MariaDB |
-| `JWT_SECRET` (≥ 32 car.) / `JWT_EXPIRES_IN` | signature et durée de validité des sessions |
+| `JWT_SECRET` (≥ 32 car.) / `JWT_EXPIRES_IN` / `SESSION_MAX_AGE` | signature ; durée d'un jeton de session (défaut `1d`, renouvelé tant que la personne est active, passé la moitié) ; durée maximale d'une session après la connexion (défaut `7d`, puis mot de passe et code 2FA redemandés) |
 | `MFA_ENCRYPTION_KEY` (64 hex, **obligatoire**) / `MFA_ISSUER` | clé AES-256 qui chiffre les secrets 2FA des admins (`openssl rand -hex 32`, différente par environnement, **à ne jamais changer** une fois des admins enrôlés) ; nom affiché dans l'application d'authentification (défaut `BrabusCars`) |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` | « Continuer avec Google » (optionnel : les deux identifiants ensemble, ou aucun — le bouton est alors masqué). Client OAuth « Application Web » de la Google Cloud Console ; l'URI de redirection autorisée doit être exactement `GOOGLE_REDIRECT_URI` (`<origine de l'API>/api/auth/google/callback`) |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `MAIL_FROM` | envoi des e-mails (lien « mot de passe oublié », avis de changement de mot de passe) via **Brevo** : `smtp-relay.brevo.com`, port `587` (STARTTLS ; `465` = TLS direct), identifiant et **clé SMTP** de Brevo (*Paramètres → SMTP & API → Clés SMTP*, pas la clé API). `MAIL_FROM` = expéditeur affiché, dont l'adresse doit être un expéditeur ou un domaine **vérifié** dans Brevo (SPF/DKIM). Sans `SMTP_HOST` : e-mails affichés dans la console en dev/test, **non envoyés** en production (avertissement dans les logs, lien jamais journalisé) |
@@ -491,7 +492,7 @@ sert à administrer la base en local : `mariadb -h 127.0.0.1 -P 3012 -u …`).
    DB_ROOT_PASSWORD=<aléatoire>
    JWT_SECRET=<≥ 32 caractères, différent par environnement>
    MFA_ENCRYPTION_KEY=<openssl rand -hex 32, différent par environnement, ne jamais le changer>
-   # Optionnels : JWT_EXPIRES_IN, COMPANY_*, COMPANY_INSTAGRAM_URL,
+   # Optionnels : JWT_EXPIRES_IN, SESSION_MAX_AGE, COMPANY_*, COMPANY_INSTAGRAM_URL,
    #              GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET (connexion Google ; l'URI de
    #              redirection https://<SITE_DOMAIN>/api/auth/google/callback est déduite),
    #              BACKUP_KEEP (sauvegardes conservées avant migration, défaut 10)

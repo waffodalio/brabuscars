@@ -39,7 +39,7 @@ type Step =
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, startMfaEnrollment, verifyMfa } = useAuth();
+  const { login, startMfaEnrollment, verifyMfa, sessionExpired } = useAuth();
   const { t, withLocale } = useLanguage();
   const toMessage = usePublicErrorMessage();
   const searchParams = useSearchParams();
@@ -148,6 +148,11 @@ export default function LoginPage() {
       {step.kind === "credentials" && (
         <>
           <ErrorAlert message={error} />
+          {sessionExpired && !error && !resetDone && (
+            <Alert variant="warning" role="status">
+              {t.errors.sessionExpired}
+            </Alert>
+          )}
           {resetDone && !error && (
             <Alert variant="success" role="status">
               {t.auth.login.resetDone}

@@ -32,7 +32,7 @@ const RETENTION_MONTHS = 13;
 const TOP_LIMIT = 10;
 const UNSEEN_LIMIT = 5;
 const ENTRY_PAGES_LIMIT = 8;
-/** The dealership's time zone (single site, in Lyon) for the hour grid. */
+/** The dealership's time zone (single site, in Brussels — same clock as Europe/Paris) for the hour grid. */
 const REPORT_TIME_ZONE = "Europe/Paris";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

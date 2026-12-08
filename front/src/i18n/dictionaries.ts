@@ -24,11 +24,10 @@ export const fr = {
     manageCookies: "Gérer les cookies",
     rights: (year: number) => `© ${year} BrabusCars. Tous droits réservés.`,
     vat: (number: string) => `TVA ${number}`,
-    tagline:
-      "Votre concession de véhicules d'occasion : annonces vérifiées, photos de qualité et toutes les caractéristiques en un coup d'œil.",
-    ctaTitle: "Prêt à trouver votre prochain véhicule ?",
-    ctaText:
-      "Parcourez nos annonces ou écrivez-nous : nous vous répondons rapidement.",
+    tagline: (city: string) =>
+      `Garage de voitures d'occasion${city ? ` à ${city}` : ""}. Chaque voiture se voit et s'essaie sur place.`,
+    ctaTitle: "Une voiture vous intéresse ?",
+    ctaText: "Appelez-nous, ou réservez un essai depuis l'annonce.",
     ctaListings: "Voir les annonces",
     ctaContact: "Nous contacter",
     navTitle: "Navigation",
@@ -47,7 +46,7 @@ export const fr = {
     privacy: "Confidentialité",
   },
   home: {
-    title: "Trouvez le véhicule qu'il vous faut",
+    title: (city: string) => (city ? `Voitures d'occasion à ${city}` : "Voitures d'occasion"),
     heroAlt: "Lamborghini Huracán grise roulant sur une route de campagne au soleil couchant",
     cta: "Voir les annonces",
     recentTitle: "Dernières annonces",
@@ -627,10 +626,10 @@ export const en: Dictionary = {
     manageCookies: "Manage cookies",
     rights: (year: number) => `© ${year} BrabusCars. All rights reserved.`,
     vat: (number: string) => `VAT ${number}`,
-    tagline:
-      "Your used-vehicle dealership: verified listings, quality photos and every specification at a glance.",
-    ctaTitle: "Ready to find your next vehicle?",
-    ctaText: "Browse our listings or write to us: we reply quickly.",
+    tagline: (city: string) =>
+      `Used-car garage${city ? ` in ${city}` : ""}. Every car can be seen and test-driven on site.`,
+    ctaTitle: "Interested in a car?",
+    ctaText: "Call us, or book a test drive from the listing.",
     ctaListings: "Browse listings",
     ctaContact: "Contact us",
     navTitle: "Navigation",
@@ -649,7 +648,7 @@ export const en: Dictionary = {
     privacy: "Privacy",
   },
   home: {
-    title: "Find the vehicle that's right for you",
+    title: (city: string) => (city ? `Used cars in ${city}` : "Used cars"),
     heroAlt: "Grey Lamborghini Huracán driving on a country road at sunset",
     cta: "Browse listings",
     recentTitle: "Latest listings",
@@ -1224,11 +1223,10 @@ export const nl: Dictionary = {
     manageCookies: "Cookies beheren",
     rights: (year: number) => `© ${year} BrabusCars. Alle rechten voorbehouden.`,
     vat: (number: string) => `Btw ${number}`,
-    tagline:
-      "Uw dealer in tweedehandsvoertuigen: gecontroleerde advertenties, kwaliteitsfoto's en alle specificaties in één oogopslag.",
-    ctaTitle: "Klaar om uw volgende voertuig te vinden?",
-    ctaText:
-      "Bekijk onze advertenties of schrijf ons: we antwoorden snel.",
+    tagline: (city: string) =>
+      `Garage voor tweedehandswagens${city ? ` in ${city}` : ""}. Elke wagen kunt u ter plaatse bekijken en uitproberen.`,
+    ctaTitle: "Interesse in een wagen?",
+    ctaText: "Bel ons, of boek een proefrit vanuit de advertentie.",
     ctaListings: "Advertenties bekijken",
     ctaContact: "Contact opnemen",
     navTitle: "Navigatie",
@@ -1247,7 +1245,7 @@ export const nl: Dictionary = {
     privacy: "Privacy",
   },
   home: {
-    title: "Vind het voertuig dat bij u past",
+    title: (city: string) => (city ? `Tweedehandswagens in ${city}` : "Tweedehandswagens"),
     heroAlt: "Grijze Lamborghini Huracán op een landweg bij zonsondergang",
     cta: "Advertenties bekijken",
     recentTitle: "Nieuwste advertenties",

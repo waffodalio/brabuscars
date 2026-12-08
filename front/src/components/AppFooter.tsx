@@ -130,7 +130,7 @@ export function AppFooter() {
             <Link href={withLocale("/")} className="chc-brand fs-4 text-decoration-none">
               {name}
             </Link>
-            <p className="chc-footer-tagline">{t.footer.tagline}</p>
+            <p className="chc-footer-tagline">{t.footer.tagline(company?.city ?? "")}</p>
             {socials.length > 0 && (
               <>
                 <FooterHeading>{t.footer.followUs}</FooterHeading>
@@ -215,11 +215,6 @@ export function AppFooter() {
               </ul>
             )}
           </div>
-        </div>
-
-        {/* Oversized wordmark fading into the bottom bar — decorative. */}
-        <div className="chc-footer-wordmark" aria-hidden="true">
-          {name}
         </div>
 
         <div className="chc-footer-bottom">

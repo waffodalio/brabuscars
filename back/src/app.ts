@@ -10,6 +10,7 @@ import { generalRateLimiter } from "./middlewares/rateLimit";
 import { ensureCsrfCookie, verifyCsrf } from "./middlewares/csrf";
 import { notFoundHandler } from "./middlewares/notFoundHandler";
 import { errorHandler } from "./middlewares/errorHandler";
+import { SESSION_EXPIRED_HEADER } from "./utils/cookies";
 
 /** Path segment under which uploaded images are served (e.g. `/uploads`). */
 const UPLOADS_ROUTE = new URL(env.PUBLIC_UPLOADS_URL).pathname || "/uploads";
@@ -53,6 +54,8 @@ export function createApp(): Express {
       credentials: true,
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
       allowedHeaders: ["Content-Type", "Authorization", "X-CSRF-Token"],
+      // Readable by the front across origins (dev: :3000 → :4000).
+      exposedHeaders: [SESSION_EXPIRED_HEADER],
       maxAge: 600,
     }),
   );

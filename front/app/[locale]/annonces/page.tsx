@@ -213,7 +213,7 @@ function ListingsBrowser() {
         <div className="d-flex flex-wrap justify-content-end gap-2 ms-auto">
           <SearchAlertButton filters={applied} brands={brands} models={models} categories={categories} />
           <Link href={withLocale("/trouver")} className="btn btn-outline-primary chc-finder-link">
-            ✦ {t.finder.cta}
+            {t.finder.cta}
           </Link>
           {isAdmin && (
             <Link

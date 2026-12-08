@@ -40,6 +40,29 @@ function readCsrfCookie(): string | null {
   return match ? decodeURIComponent(match.slice(CSRF_COOKIE.length + 1)) : null;
 }
 
+/**
+ * Session-end listeners. The API says a session is dead in two ways: a 401
+ * on a route that needs one, or the `X-Session-Expired` header on a public
+ * route that answered anonymously (e.g. the listings, where an admin whose
+ * session ran out would otherwise silently see published adverts only).
+ * `AuthProvider` subscribes: the app must stop showing the user signed in.
+ */
+const SESSION_EXPIRED_HEADER = "X-Session-Expired";
+type SessionEndListener = () => void;
+const sessionEndListeners = new Set<SessionEndListener>();
+
+/** Called whenever a response shows the session is gone; returns the unsubscribe. */
+export function onSessionEnd(listener: SessionEndListener): () => void {
+  sessionEndListeners.add(listener);
+  return () => {
+    sessionEndListeners.delete(listener);
+  };
+}
+
+function notifySessionEnd(): void {
+  for (const listener of sessionEndListeners) listener();
+}
+
 /** `ApiClientError.status` when the request never got an HTTP response. */
 export const NETWORK_ERROR_STATUS = 0;
 
@@ -66,7 +89,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!isFormData) headers["Content-Type"] = "application/json";
 
   if (UNSAFE_METHODS.has(method)) {
-    const token = csrfToken ?? readCsrfCookie();
+    // The cookie first: it is the value the API checks (kept across session
+    // renewals); the in-memory copy only covers a cookie the page can't read.
+    const token = readCsrfCookie() ?? csrfToken;
     if (token) headers[CSRF_HEADER] = token;
   }
 
@@ -81,6 +106,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } catch {
     // Offline, DNS failure, API down, CORS refusal…: no HTTP status at all.
     throw new ApiClientError("Network error", NETWORK_ERROR_STATUS);
+  }
+
+  if (response.status === 401 || response.headers.get(SESSION_EXPIRED_HEADER) === "1") {
+    notifySessionEnd();
   }
 
   const hasJson = response.headers

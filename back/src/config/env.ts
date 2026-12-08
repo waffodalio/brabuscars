@@ -80,7 +80,16 @@ const envSchema = z.object({
 
   /** At least 32 chars — reject weak signing keys outright. */
   JWT_SECRET: z.string().min(32),
+  /**
+   * Lifetime of a session token. An active session is renewed (sliding) once
+   * half of it has gone by, up to SESSION_MAX_AGE after the sign-in.
+   */
   JWT_EXPIRES_IN: z.string().min(1).default("1d"),
+  /**
+   * Longest a session can last however active it is: then the password (and
+   * the 2FA code for an admin) are asked again.
+   */
+  SESSION_MAX_AGE: z.string().min(1).default("7d"),
   /**
    * AES-256 key (64 hex chars) encrypting the admins' TOTP secrets at rest.
    * Generate with `openssl rand -hex 32`. Never change it once admins have
@@ -157,9 +166,9 @@ const envSchema = z.object({
   // --- Company (single dealership: all vehicles are at this address) ---
   COMPANY_NAME: z.string().min(1).default("BrabusCars"),
   COMPANY_ADDRESS: z.string().min(1).default("12 avenue de l'Automobile"),
-  COMPANY_POSTAL_CODE: z.string().min(1).default("69003"),
-  COMPANY_CITY: z.string().min(1).default("Lyon"),
-  COMPANY_COUNTRY: z.string().min(1).default("France"),
+  COMPANY_POSTAL_CODE: z.string().min(1).default("1000"),
+  COMPANY_CITY: z.string().min(1).default("Bruxelles"),
+  COMPANY_COUNTRY: z.string().min(1).default("Belgique"),
   COMPANY_PHONE: z.string().min(1).default("+33 4 78 00 00 00"),
   COMPANY_EMAIL: z.string().email().default("contact@brabuscars.be"),
   COMPANY_HOURS: z

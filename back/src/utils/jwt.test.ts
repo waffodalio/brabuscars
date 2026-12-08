@@ -18,7 +18,25 @@ describe("signAuthToken / verifyAuthToken", () => {
       role: "admin",
       mfa: false,
       iat: expect.any(Number),
+      exp: expect.any(Number),
+      auth: expect.any(Number),
     });
+  });
+
+  it("starts the session at sign-in and keeps that time when renewed", () => {
+    const first = verifyAuthToken(signAuthToken({ sub: 1, role: "user" }));
+    expect(first.auth).toBe(first.iat);
+    const signedInLongAgo = first.iat! - 3 * 24 * 3600;
+    const renewed = verifyAuthToken(signAuthToken({ sub: 1, role: "user", auth: signedInLongAgo }));
+    expect(renewed.auth).toBe(signedInLongAgo);
+    expect(renewed.exp! - renewed.iat!).toBeLessThanOrEqual(24 * 3600);
+  });
+
+  it("never outlives the session's maximum after sign-in", () => {
+    const now = Math.floor(Date.now() / 1000);
+    const nearlyOver = now - (7 * 24 * 3600 - 600); // signed in 7 days minus 10 min ago
+    const { exp } = verifyAuthToken(signAuthToken({ sub: 1, role: "user", auth: nearlyOver }));
+    expect(exp).toBe(nearlyOver + 7 * 24 * 3600);
   });
 
   it("exposes the issued-at time (seconds) used to revoke old sessions", () => {
