@@ -44,6 +44,15 @@ env:
   SSH_PORT: ${{ vars.DEPLOY_PORT }}
   SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
   KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+  LETSENCRYPT_EMAIL: ${{ vars.LETSENCRYPT_EMAIL }}
+  # Supervision (rôle monitoring, seulement si manage_monitoring) : lus par
+  # Ansible dans l'environnement. Vides = alertes par e-mail désactivées.
+  GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+  MONITORING_SMTP_PASSWORD: ${{ secrets.MONITORING_SMTP_PASSWORD }}
+  MONITORING_ALERT_EMAIL: ${{ vars.MONITORING_ALERT_EMAIL }}
+  MONITORING_SMTP_HOST: ${{ vars.MONITORING_SMTP_HOST }}
+  MONITORING_SMTP_USER: ${{ vars.MONITORING_SMTP_USER }}
+  MONITORING_SMTP_FROM: ${{ vars.MONITORING_SMTP_FROM }}
 
 jobs:
   check:

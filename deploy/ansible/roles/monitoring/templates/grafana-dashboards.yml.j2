@@ -1,0 +1,9 @@
+# Géré par Ansible (deploy/ansible/roles/monitoring)
+apiVersion: 1
+providers:
+  - name: chcars
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards

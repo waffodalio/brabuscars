@@ -1,0 +1,39 @@
+// Géré par Ansible (deploy/ansible/roles/monitoring)
+// Journaux des seuls conteneurs des projets compose CHCars : {{ monitoring_log_projects | join(', ') }}.
+// Les autres sites du serveur ne sont jamais lus.
+
+discovery.docker "conteneurs" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "chcars" {
+  targets = discovery.docker.conteneurs.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    regex         = "{{ monitoring_log_projects | join('|') }}"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "project"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "chcars" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.chcars.output
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

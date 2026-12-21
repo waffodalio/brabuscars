@@ -7,7 +7,7 @@
 #   MODE=drift  → --check ; échoue si le serveur diffère du dépôt
 #
 # Entrées (secrets / variables GitHub) : SSH_HOST, SSH_USER, SSH_PORT,
-# SSH_KEY, KNOWN_HOSTS. Le compte DEPLOY_USER doit avoir sudo sans mot de
+# SSH_KEY, KNOWN_HOSTS ; facultatif : LETSENCRYPT_EMAIL. Le compte DEPLOY_USER doit avoir sudo sans mot de
 # passe (README § « CI/CD et déploiement », étape 1).
 set -euo pipefail
 
@@ -33,6 +33,11 @@ all:
       ansible_ssh_private_key_file: ~/.ssh/id_deploy
       deploy_user: "${SSH_USER}"
 EOF
+# E-mail Let's Encrypt (variable GitHub LETSENCRYPT_EMAIL), seulement s'il est
+# défini : requis par manage_nginx_sites et manage_monitoring.
+if [ -n "${LETSENCRYPT_EMAIL:-}" ]; then
+  printf '      letsencrypt_email: "%s"\n' "$LETSENCRYPT_EMAIL" >> inventory.yml
+fi
 umask 022
 
 # Version figée, dans un environnement à part : le runner fournit déjà une

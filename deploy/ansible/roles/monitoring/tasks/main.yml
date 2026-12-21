@@ -1,0 +1,180 @@
+- name: Vérifier les variables du rôle monitoring
+  ansible.builtin.assert:
+    that:
+      - monitoring_domain | length > 0
+      - monitoring_grafana_admin_password | length >= 12
+      - "\"'\" not in monitoring_grafana_admin_password"
+      - monitoring_log_projects | length > 0
+    fail_msg: >-
+      manage_monitoring exige monitoring_domain (group_vars/all.yml) et le
+      secret GitHub GRAFANA_ADMIN_PASSWORD (≥ 12 caractères, sans apostrophe).
+    quiet: true
+
+- name: Docker compose disponible ?
+  ansible.builtin.command: docker compose version
+  changed_when: false
+  check_mode: false
+
+# ── Fichiers de la pile ──────────────────────────────────────────────────
+- name: Dossiers de la supervision
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ monitoring_dir }}"
+    - "{{ monitoring_dir }}/config"
+    - "{{ monitoring_dir }}/config/grafana"
+    - "{{ monitoring_dir }}/config/grafana/dashboards"
+
+# Compose lit .env en root : mot de passe Grafana à l'abri des autres comptes.
+- name: Secrets de la pile (.env)
+  ansible.builtin.copy:
+    dest: "{{ monitoring_dir }}/.env"
+    content: |
+      # Géré par Ansible (deploy/ansible) — ne pas modifier à la main.
+      GF_SECURITY_ADMIN_USER={{ monitoring_grafana_admin_user }}
+      GF_SECURITY_ADMIN_PASSWORD='{{ monitoring_grafana_admin_password }}'
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Appliquer la supervision
+
+# Lu par Alertmanager (utilisateur nobody) : lui seul peut le lire.
+- name: Mot de passe SMTP des alertes
+  ansible.builtin.copy:
+    dest: "{{ monitoring_dir }}/config/smtp_password"
+    content: "{{ monitoring_smtp_password }}"
+    owner: "65534"
+    group: "65534"
+    mode: "0400"
+  when: monitoring_alerts_enabled | bool
+  no_log: true
+  notify: Appliquer la supervision
+
+- name: Fichiers de configuration
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ monitoring_dir }}/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - { src: docker-compose.yml.j2, dest: docker-compose.yml }
+    - { src: prometheus.yml.j2, dest: config/prometheus.yml }
+    - { src: alerts.yml.j2, dest: config/alerts.yml }
+    - { src: alertmanager.yml.j2, dest: config/alertmanager.yml }
+    - { src: blackbox.yml.j2, dest: config/blackbox.yml }
+    - { src: loki.yml.j2, dest: config/loki.yml }
+    - { src: alloy.alloy.j2, dest: config/config.alloy }
+    - { src: grafana-datasources.yml.j2, dest: config/grafana/datasources.yml }
+    - { src: grafana-dashboards.yml.j2, dest: config/grafana/dashboards.yml }
+  loop_control:
+    label: "{{ item.dest }}"
+  notify: Appliquer la supervision
+
+- name: Tableau de bord Grafana
+  ansible.builtin.copy:
+    src: chcars-overview.json
+    dest: "{{ monitoring_dir }}/config/grafana/dashboards/chcars-overview.json"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Appliquer la supervision
+
+# La pile doit tourner : si un conteneur manque (arrêté à la main, serveur
+# redémarré sans politique de relance…), le rejouer le relance. Déjà démarrés
+# = aucun changement.
+- name: Conteneurs de la supervision en cours d'exécution
+  ansible.builtin.command:
+    cmd: >-
+      docker compose -p {{ monitoring_project }}
+      -f {{ monitoring_dir }}/docker-compose.yml
+      ps --status running --services
+  register: monitoring_running
+  changed_when: monitoring_running.stdout_lines | length < 8
+  failed_when: false
+  check_mode: false
+  notify: Appliquer la supervision
+
+# ── Grafana derrière nginx (HTTPS) ───────────────────────────────────────
+- name: Certificat Let's Encrypt de Grafana présent ?
+  ansible.builtin.stat:
+    path: "/etc/letsencrypt/live/{{ monitoring_domain }}/fullchain.pem"
+  register: monitoring_cert
+
+- name: Certbot présent ? (snap ou apt)
+  ansible.builtin.shell: command -v certbot || ls /snap/bin/certbot
+  register: monitoring_certbot
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Dossier du défi ACME
+  ansible.builtin.file:
+    path: /var/www/chcars-acme
+    state: directory
+    mode: "0755"
+
+# 1re version du site : HTTP seul, le temps d'obtenir le certificat. Sans
+# certificat la version HTTPS ferait échouer nginx -t, donc tout le serveur.
+- name: Site nginx de Grafana (HTTP, avant certificat)
+  ansible.builtin.template:
+    src: nginx-grafana.conf.j2
+    dest: /etc/nginx/sites-available/chcars-monitoring
+    mode: "0644"
+    backup: true
+  vars:
+    monitoring_cert_ready: false
+  when: not monitoring_cert.stat.exists
+  register: monitoring_http_site
+
+- name: Site nginx de Grafana activé
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/chcars-monitoring
+    dest: /etc/nginx/sites-enabled/chcars-monitoring
+    state: link
+  register: monitoring_site_link
+
+- name: Recharger nginx pour le défi ACME
+  ansible.builtin.shell: nginx -t && systemctl reload nginx
+  when: >-
+    not monitoring_cert.stat.exists and monitoring_certbot.rc == 0
+    and (monitoring_http_site is changed or monitoring_site_link is changed)
+    and not ansible_check_mode
+  changed_when: true
+
+- name: Certificat Let's Encrypt de Grafana (s'il manque)
+  ansible.builtin.command:
+    cmd: >-
+      certbot certonly --webroot -w /var/www/chcars-acme --non-interactive
+      --agree-tos -m {{ letsencrypt_email }} -d {{ monitoring_domain }}
+    creates: "/etc/letsencrypt/live/{{ monitoring_domain }}/fullchain.pem"
+  when: monitoring_certbot.rc == 0 and letsencrypt_email | length > 0
+
+- name: Certificat Let's Encrypt de Grafana (après obtention)
+  ansible.builtin.stat:
+    path: "/etc/letsencrypt/live/{{ monitoring_domain }}/fullchain.pem"
+  register: monitoring_cert_after
+
+- name: Site nginx de Grafana (HTTPS)
+  ansible.builtin.template:
+    src: nginx-grafana.conf.j2
+    dest: /etc/nginx/sites-available/chcars-monitoring
+    mode: "0644"
+    backup: true
+  vars:
+    monitoring_cert_ready: true
+  when: monitoring_cert_after.stat.exists
+  notify: Recharger nginx
+
+- name: Signaler l'absence de certificat pour Grafana
+  ansible.builtin.debug:
+    msg: >-
+      ⚠ Pas de certificat pour {{ monitoring_domain }} : créer l'enregistrement
+      DNS vers le serveur, renseigner letsencrypt_email, puis rejouer. Grafana
+      reste joignable en local (tunnel SSH : ssh -L {{ monitoring_grafana_port }}:127.0.0.1:{{ monitoring_grafana_port }}).
+  when: not monitoring_cert_after.stat.exists

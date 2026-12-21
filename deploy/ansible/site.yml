@@ -390,6 +390,17 @@
             label: "chcars-{{ item.name }}"
           notify: Recharger nginx
 
+    # ── Supervision (désactivée par défaut) ────────────────────────────────
+    # Prometheus, Grafana, Loki, Alertmanager… : projet docker compose à part
+    # (roles/monitoring), Grafana publié en HTTPS sur son sous-domaine.
+    - name: Supervision (Grafana, Prometheus, Loki, Alertmanager)
+      ansible.builtin.include_role:
+        name: monitoring
+        apply:
+          tags: monitoring
+      when: manage_monitoring
+      tags: monitoring
+
     # ── Pare-feu (désactivé par défaut) ────────────────────────────────────
     # Le port SSH est ouvert AVANT l'activation : jamais de coupure de session.
     - name: Pare-feu ufw

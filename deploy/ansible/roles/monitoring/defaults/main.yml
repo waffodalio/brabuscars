@@ -1,0 +1,63 @@
+# Rôle monitoring — Prometheus, Grafana, Loki, Alertmanager… en un projet
+# docker compose à part (« chcars-monitoring »), sans toucher aux autres stacks
+# du serveur. Activé par manage_monitoring (group_vars/all.yml).
+#
+# Rien de secret ici : le mot de passe Grafana et celui du SMTP sont lus dans
+# l'environnement du runner GitHub (secrets du dépôt, voir README).
+
+monitoring_dir: /opt/chcars-monitoring
+monitoring_project: chcars-monitoring
+
+# Sous-domaine public de Grafana (DNS à créer à la main, vers le serveur).
+monitoring_domain: ""
+# Port local de Grafana (127.0.0.1 uniquement) ; 3010-3015 sont pris.
+monitoring_grafana_port: 3020
+
+# Compte administrateur de Grafana. Le mot de passe n'est lu qu'à la PREMIÈRE
+# création de la base Grafana ; ensuite le changer dans Grafana (ou
+# `grafana cli admin reset-admin-password`).
+monitoring_grafana_admin_user: admin
+monitoring_grafana_admin_password: "{{ lookup('ansible.builtin.env', 'GRAFANA_ADMIN_PASSWORD') }}"
+
+# Alertes par e-mail. Sans destinataire OU sans SMTP : les alertes restent
+# visibles dans Grafana / Alertmanager mais aucun e-mail n'est envoyé.
+monitoring_alert_email_to: "{{ lookup('ansible.builtin.env', 'MONITORING_ALERT_EMAIL') }}"
+monitoring_smtp_host: "{{ lookup('ansible.builtin.env', 'MONITORING_SMTP_HOST') }}"   # ex. smtp-relay.brevo.com
+monitoring_smtp_port: 587
+monitoring_smtp_user: "{{ lookup('ansible.builtin.env', 'MONITORING_SMTP_USER') }}"
+monitoring_smtp_password: "{{ lookup('ansible.builtin.env', 'MONITORING_SMTP_PASSWORD') }}"
+monitoring_smtp_from: "{{ lookup('ansible.builtin.env', 'MONITORING_SMTP_FROM') }}"
+monitoring_alerts_enabled: >-
+  {{ (monitoring_alert_email_to | length > 0 and monitoring_smtp_host | length > 0
+      and monitoring_smtp_from | length > 0) | bool }}
+
+# Journaux : seuls les conteneurs de ces projets docker compose sont lus
+# (= COMPOSE_PROJECT_NAME des .env) — jamais ceux des autres sites du serveur.
+monitoring_log_projects: [chcars-prod, chcars-preprod]
+
+# Rétention (disque limité, serveur partagé).
+monitoring_metrics_retention: 15d
+monitoring_metrics_max_size: 5GB
+monitoring_logs_retention: 336h   # 14 jours
+
+# Images figées (jamais « latest ») : la mise à jour est un changement de dépôt.
+monitoring_images:
+  prometheus: prom/prometheus:v3.5.0
+  alertmanager: prom/alertmanager:v0.28.1
+  node_exporter: prom/node-exporter:v1.9.1
+  cadvisor: ghcr.io/google/cadvisor:v0.52.1
+  blackbox: prom/blackbox-exporter:v0.27.0
+  loki: grafana/loki:3.5.0
+  alloy: grafana/alloy:v1.10.0
+  grafana: grafana/grafana:12.2.0
+
+# Plafonds mémoire (le serveur héberge aussi la préprod, la prod et d'autres sites).
+monitoring_mem_limits:
+  prometheus: 512m
+  alertmanager: 64m
+  node_exporter: 64m
+  cadvisor: 192m
+  blackbox: 64m
+  loki: 384m
+  alloy: 192m
+  grafana: 256m

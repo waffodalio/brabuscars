@@ -1,0 +1,11 @@
+# Appliqué en fin de play, une seule fois, si une configuration ou l'état de
+# la pile a changé. --force-recreate : les fichiers de configuration sont
+# montés en lecture seule, les conteneurs doivent redémarrer pour les relire
+# (les données sont dans des volumes nommés, conservées).
+- name: Appliquer la supervision
+  ansible.builtin.command:
+    cmd: >-
+      docker compose -p {{ monitoring_project }}
+      -f {{ monitoring_dir }}/docker-compose.yml
+      up -d --remove-orphans --force-recreate --quiet-pull
+  changed_when: true

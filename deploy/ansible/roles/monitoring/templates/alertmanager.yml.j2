@@ -1,0 +1,26 @@
+# Géré par Ansible (deploy/ansible/roles/monitoring)
+{% if monitoring_alerts_enabled | bool %}
+global:
+  smtp_smarthost: "{{ monitoring_smtp_host }}:{{ monitoring_smtp_port }}"
+  smtp_from: "{{ monitoring_smtp_from }}"
+{% if monitoring_smtp_user | length > 0 %}
+  smtp_auth_username: "{{ monitoring_smtp_user }}"
+  smtp_auth_password_file: /etc/alertmanager/smtp_password
+{% endif %}
+  smtp_require_tls: true
+{% endif %}
+
+route:
+  receiver: equipe
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+
+receivers:
+  - name: equipe
+{% if monitoring_alerts_enabled | bool %}
+    email_configs:
+      - to: "{{ monitoring_alert_email_to }}"
+        send_resolved: true
+{% endif %}

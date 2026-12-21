@@ -1,0 +1,63 @@
+# Géré par Ansible (deploy/ansible/roles/monitoring)
+{% raw %}
+groups:
+  - name: chcars
+    rules:
+      - alert: SiteHorsLigne
+        expr: probe_success == 0
+        for: 3m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.instance }} ne répond plus"
+          description: "La sonde HTTP échoue depuis plus de 3 minutes."
+
+      - alert: CertificatBientotExpire
+        expr: (probe_ssl_earliest_cert_expiry - time()) < 14 * 86400
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "Certificat HTTPS de {{ $labels.instance }} : moins de 14 jours"
+          description: "Le renouvellement automatique (certbot) ne s'est pas fait."
+
+      - alert: ConteneurArrete
+{% endraw %}
+        expr: time() - container_last_seen{name=~"({{ monitoring_log_projects | join('|') }})-.*"} > 120
+{% raw %}
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Conteneur {{ $labels.name }} arrêté"
+          description: "Plus aucune mesure depuis plus de 2 minutes."
+
+      - alert: DisquePresquePlein
+        expr: 100 * (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) > 85
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Disque du serveur plein à {{ $value | printf \"%.0f\" }} %"
+          description: "Penser aux sauvegardes (backups/) et aux images Docker."
+
+      - alert: MemoireFaible
+        expr: 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 10
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Moins de 10 % de mémoire disponible"
+          description: "Le serveur risque de tuer des conteneurs (OOM)."
+
+      - alert: ProcesseurSature
+        expr: 100 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100 > 90
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Processeur à plus de 90 % depuis 15 minutes"
+          description: "Voir « Processeur par conteneur » dans Grafana."
+
+      - alert: CibleInjoignable
+        expr: up == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Composant de supervision injoignable : {{ $labels.job }}"
+          description: "La collecte de {{ $labels.job }} est interrompue."
+{% endraw %}

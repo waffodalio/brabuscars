@@ -476,6 +476,24 @@ sert à administrer la base en local : `mariadb -h 127.0.0.1 -P 3012 -u …`).
    `manage_firewall` (ufw : SSH, 80, 443, le reste refusé), `ssh_hardening`
    (mot de passe et root refusés). Sur un serveur neuf : DNS des deux domaines
    pointé dessus, puis tout activer.
+
+   **Supervision** (option `manage_monitoring`, rôle `deploy/ansible/roles/monitoring`) :
+   Grafana, Prometheus, Loki + Alloy (journaux), Alertmanager, node_exporter,
+   cAdvisor et blackbox (sondes HTTP du site, de `/api/health` et du certificat
+   HTTPS), dans un projet compose à part `chcars-monitoring` (`/opt/chcars-monitoring`),
+   sans toucher aux autres stacks. Seul Grafana est publié (nginx + Let's
+   Encrypt, sous-domaine `monitoring_domain`, `127.0.0.1:3020` en local) ; le
+   reste n'écoute que sur le réseau interne. Journaux : uniquement les
+   conteneurs des projets `chcars-prod` / `chcars-preprod`, 14 jours ; métriques
+   15 jours. Avant d'activer : (1) DNS du sous-domaine vers le serveur,
+   (2) `monitoring_domain` + `manage_monitoring: true` dans `group_vars/all.yml`
+   et `letsencrypt_email` dans l'inventaire, (3) secret GitHub
+   `GRAFANA_ADMIN_PASSWORD` (≥ 12 caractères ; lu à la 1re création de Grafana),
+   (4) mémoire libre ≥ 1 Go. Alertes par e-mail, facultatives : variables
+   `MONITORING_ALERT_EMAIL`, `MONITORING_SMTP_HOST`, `MONITORING_SMTP_USER`,
+   `MONITORING_SMTP_FROM` et secret `MONITORING_SMTP_PASSWORD` (Brevo) ; sans
+   elles, les alertes restent visibles dans Grafana. Tunnel SSH en repli :
+   `ssh -L 3020:127.0.0.1:3020 <serveur>` puis `http://localhost:3020`.
 2. **Un `.env` par environnement**, dans son `DEPLOY_PATH` (jamais versionné).
    Exemple préprod — en prod : `chcars-prod`, `brabuscars.be`, `chcars_prod`,
    `chcarsprod`, ports 3010 / 3011 / 3012 :

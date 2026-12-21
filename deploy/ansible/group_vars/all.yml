@@ -49,3 +49,12 @@ manage_firewall: false
 # Refuse mot de passe et root en SSH. Seulement après avoir vérifié la
 # connexion par clé du compte d'administration.
 ssh_hardening: false
+
+# Supervision : Grafana + Prometheus + Loki + Alertmanager + sondes, dans un
+# projet docker compose à part (/opt/chcars-monitoring), rôle roles/monitoring.
+# Prérequis avant de l'activer : enregistrement DNS de monitoring_domain vers le
+# serveur, secret GitHub GRAFANA_ADMIN_PASSWORD, letsencrypt_email, mémoire
+# libre ≥ 1 Go (plafonds dans roles/monitoring/defaults/main.yml). Les alertes
+# par e-mail sont facultatives (variables / secrets MONITORING_* du README).
+manage_monitoring: true
+monitoring_domain: "grafana.brabuscars.be"        # ex. grafana.brabuscars.be
