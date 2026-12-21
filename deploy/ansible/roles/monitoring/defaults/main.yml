@@ -45,7 +45,7 @@ monitoring_images:
   prometheus: prom/prometheus:v3.5.0
   alertmanager: prom/alertmanager:v0.28.1
   node_exporter: prom/node-exporter:v1.9.1
-  cadvisor: gcr.io/cadvisor/cadvisor:v0.52.1
+  cadvisor: ghcr.io/google/cadvisor:v0.57.0
   blackbox: prom/blackbox-exporter:v0.27.0
   loki: grafana/loki:3.5.0
   alloy: grafana/alloy:v1.10.0
