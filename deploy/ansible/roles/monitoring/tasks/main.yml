@@ -119,24 +119,28 @@
     state: directory
     mode: "0755"
 
-# 1re version du site : HTTP seul, le temps d'obtenir le certificat. Sans
-# certificat la version HTTPS ferait échouer nginx -t, donc tout le serveur.
-- name: Site nginx de Grafana (HTTP, avant certificat)
+# Site écrit d'abord dans l'état actuel : HTTPS si le certificat existe, sinon
+# HTTP seul le temps d'obtenir le certificat (la version HTTPS sans certificat
+# ferait échouer nginx -t, donc tout le serveur).
+- name: Site nginx de Grafana (état actuel)
   ansible.builtin.template:
     src: nginx-grafana.conf.j2
     dest: /etc/nginx/sites-available/chcars-monitoring
     mode: "0644"
     backup: true
   vars:
-    monitoring_cert_ready: false
-  when: not monitoring_cert.stat.exists
+    monitoring_cert_ready: "{{ monitoring_cert.stat.exists }}"
   register: monitoring_http_site
+  notify: Recharger nginx
 
+# force en --check : le fichier n'est alors pas écrit, le lien le montrerait
+# comme erreur alors qu'il serait créé sans problème lors de l'application.
 - name: Site nginx de Grafana activé
   ansible.builtin.file:
     src: /etc/nginx/sites-available/chcars-monitoring
     dest: /etc/nginx/sites-enabled/chcars-monitoring
     state: link
+    force: "{{ ansible_check_mode }}"
   register: monitoring_site_link
 
 - name: Recharger nginx pour le défi ACME
@@ -160,7 +164,7 @@
     path: "/etc/letsencrypt/live/{{ monitoring_domain }}/fullchain.pem"
   register: monitoring_cert_after
 
-- name: Site nginx de Grafana (HTTPS)
+- name: Site nginx de Grafana (HTTPS, une fois le certificat obtenu)
   ansible.builtin.template:
     src: nginx-grafana.conf.j2
     dest: /etc/nginx/sites-available/chcars-monitoring
@@ -168,7 +172,7 @@
     backup: true
   vars:
     monitoring_cert_ready: true
-  when: monitoring_cert_after.stat.exists
+  when: monitoring_cert_after.stat.exists and not monitoring_cert.stat.exists
   notify: Recharger nginx
 
 - name: Signaler l'absence de certificat pour Grafana
