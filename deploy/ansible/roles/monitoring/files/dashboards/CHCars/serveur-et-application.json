@@ -2,11 +2,12 @@
   "uid": "chcars-overview",
   "title": "CHCars — serveur et application",
   "tags": [
-    "chcars"
+    "chcars",
+    "serveur"
   ],
   "timezone": "Europe/Brussels",
-  "schemaVersion": 39,
-  "version": 1,
+  "schemaVersion": 41,
+  "version": 2,
   "refresh": "30s",
   "time": {
     "from": "now-6h",
@@ -72,7 +73,8 @@
       },
       "options": {
         "colorMode": "background",
-        "textMode": "value_and_name"
+        "textMode": "value_and_name",
+        "graphMode": "area"
       }
     },
     {
@@ -124,8 +126,9 @@
         "overrides": []
       },
       "options": {
-        "colorMode": "value",
-        "textMode": "value_and_name"
+        "colorMode": "background",
+        "textMode": "value_and_name",
+        "graphMode": "area"
       }
     },
     {
@@ -155,11 +158,27 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "s"
+          "unit": "s",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "lineInterpolation": "smooth"
+          }
         },
         "overrides": []
       },
-      "options": {}
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
     },
     {
       "id": 4,
@@ -190,11 +209,27 @@
         "defaults": {
           "unit": "percent",
           "min": 0,
-          "max": 100
+          "max": 100,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "lineInterpolation": "smooth"
+          }
         },
         "overrides": []
       },
-      "options": {}
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
     },
     {
       "id": 5,
@@ -225,11 +260,27 @@
         "defaults": {
           "unit": "percent",
           "min": 0,
-          "max": 100
+          "max": 100,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "lineInterpolation": "smooth"
+          }
         },
         "overrides": []
       },
-      "options": {}
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
     },
     {
       "id": 6,
@@ -310,11 +361,27 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent"
+          "unit": "percent",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "lineInterpolation": "smooth"
+          }
         },
         "overrides": []
       },
-      "options": {}
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
     },
     {
       "id": 8,
@@ -343,11 +410,27 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes"
+          "unit": "bytes",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "lineInterpolation": "smooth"
+          }
         },
         "overrides": []
       },
-      "options": {}
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
     },
     {
       "id": 9,
@@ -385,5 +468,41 @@
         "enableLogDetails": true
       }
     }
-  ]
+  ],
+  "links": [
+    {
+      "title": "Audience et annonces",
+      "type": "link",
+      "icon": "chart-line",
+      "url": "/d/chcars-business",
+      "asDropdown": false,
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "tags": []
+    },
+    {
+      "title": "Serveur Linux",
+      "type": "link",
+      "icon": "bolt",
+      "url": "/d/rYdddlPWk",
+      "asDropdown": false,
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "tags": []
+    },
+    {
+      "title": "Conteneurs Docker",
+      "type": "link",
+      "icon": "cube",
+      "url": "/d/chcars-docker",
+      "asDropdown": false,
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "tags": []
+    }
+  ],
+  "graphTooltip": 1
 }

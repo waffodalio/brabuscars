@@ -5,5 +5,8 @@ providers:
     type: file
     disableDeletion: true
     allowUiUpdates: false
+    updateIntervalSeconds: 60
     options:
       path: /etc/grafana/dashboards
+      # un sous-dossier = un dossier Grafana (CHCars, Infrastructure)
+      foldersFromFilesStructure: true

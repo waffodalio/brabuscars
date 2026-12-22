@@ -2,11 +2,12 @@
   "uid": "chcars-business",
   "title": "CHCars — audience et annonces",
   "tags": [
-    "chcars"
+    "chcars",
+    "métier"
   ],
   "timezone": "Europe/Brussels",
-  "schemaVersion": 39,
-  "version": 1,
+  "schemaVersion": 41,
+  "version": 2,
   "refresh": "5m",
   "time": {
     "from": "now-30d",
@@ -35,34 +36,41 @@
             "type": "mysql",
             "uid": "chcars-db"
           },
-          "format": "table",
+          "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT COALESCE(SUM(views),0) AS value FROM grafana_page_views_daily WHERE $__timeFilter(day)"
+          "rawSql": "SELECT day AS time, SUM(views) AS value FROM grafana_page_views_daily WHERE $__timeFilter(day) GROUP BY day ORDER BY day"
         }
       ],
       "description": "Visiteurs ayant accepté la mesure d'audience uniquement.",
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "noValue": "—"
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3b82c4"
+          },
+          "decimals": 0
         },
         "overrides": []
       },
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "sum"
           ],
           "values": false
         },
-        "colorMode": "none",
-        "graphMode": "none"
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "auto"
       }
     },
     {
       "id": 2,
-      "title": "Visiteurs (par jour, cumulés)",
+      "title": "Visiteurs",
       "type": "stat",
       "datasource": {
         "type": "mysql",
@@ -81,29 +89,36 @@
             "type": "mysql",
             "uid": "chcars-db"
           },
-          "format": "table",
+          "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT COALESCE(SUM(visitors),0) AS value FROM grafana_page_views_daily WHERE $__timeFilter(day)"
+          "rawSql": "SELECT day AS time, SUM(visitors) AS value FROM grafana_page_views_daily WHERE $__timeFilter(day) GROUP BY day ORDER BY day"
         }
       ],
-      "description": "Un visiteur vu deux jours compte deux fois.",
+      "description": "Somme des visiteurs de chaque jour (un même visiteur revenu plusieurs jours compte plusieurs fois).",
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "noValue": "—"
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#6fa8dc"
+          },
+          "decimals": 0
         },
         "overrides": []
       },
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "sum"
           ],
           "values": false
         },
-        "colorMode": "none",
-        "graphMode": "none"
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "auto"
       }
     },
     {
@@ -127,29 +142,36 @@
             "type": "mysql",
             "uid": "chcars-db"
           },
-          "format": "table",
+          "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT ROUND(SUM(avg_seconds*views)/NULLIF(SUM(views),0)) AS value FROM grafana_page_views_daily WHERE listing_id IS NOT NULL AND avg_seconds IS NOT NULL AND $__timeFilter(day)"
+          "rawSql": "SELECT day AS time, ROUND(SUM(avg_seconds*views)/NULLIF(SUM(views),0)) AS value FROM grafana_page_views_daily WHERE listing_id IS NOT NULL AND avg_seconds IS NOT NULL AND $__timeFilter(day) GROUP BY day ORDER BY day"
         }
       ],
       "description": "",
       "fieldConfig": {
         "defaults": {
           "unit": "s",
-          "noValue": "—"
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8fbf8f"
+          },
+          "decimals": 0
         },
         "overrides": []
       },
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "mean"
           ],
           "values": false
         },
-        "colorMode": "none",
-        "graphMode": "none"
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "auto"
       }
     },
     {
@@ -173,29 +195,36 @@
             "type": "mysql",
             "uid": "chcars-db"
           },
-          "format": "table",
+          "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT COALESCE(SUM(events),0) AS value FROM grafana_events_daily WHERE $__timeFilter(day)"
+          "rawSql": "SELECT day AS time, SUM(events) AS value FROM grafana_events_daily WHERE $__timeFilter(day) GROUP BY day ORDER BY day"
         }
       ],
       "description": "Appels, partages, itinéraires, réservations commencées, comparateur.",
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "noValue": "—"
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e6a23c"
+          },
+          "decimals": 0
         },
         "overrides": []
       },
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "sum"
           ],
           "values": false
         },
-        "colorMode": "none",
-        "graphMode": "none"
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "auto"
       }
     },
     {
@@ -229,11 +258,25 @@
         "defaults": {
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 10
+            "fillOpacity": 18,
+            "lineWidth": 2,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "lineInterpolation": "smooth"
           },
           "min": 0
         },
         "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       }
     },
     {
@@ -329,15 +372,29 @@
         "defaults": {
           "custom": {
             "drawStyle": "bars",
-            "fillOpacity": 60,
+            "fillOpacity": 18,
             "stacking": {
               "mode": "normal"
-            }
+            },
+            "lineWidth": 2,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "lineInterpolation": "smooth"
           },
           "min": 0,
           "decimals": 0
         },
         "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       }
     },
     {
@@ -371,18 +428,32 @@
         "defaults": {
           "custom": {
             "drawStyle": "bars",
-            "fillOpacity": 60
+            "fillOpacity": 18,
+            "lineWidth": 2,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "lineInterpolation": "smooth"
           },
           "min": 0,
           "decimals": 0
         },
         "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       }
     },
     {
       "id": 10,
-      "title": "Annonces par statut (à l'instant)",
-      "type": "table",
+      "title": "Annonces par statut",
+      "type": "piechart",
       "datasource": {
         "type": "mysql",
         "uid": "chcars-db"
@@ -403,9 +474,102 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT CASE status WHEN 'draft' THEN 'Brouillon' WHEN 'published' THEN 'Publiée' WHEN 'sold' THEN 'Vendue' WHEN 'archived' THEN 'Archivée' ELSE status END AS Statut, listings AS Annonces, avg_price AS \"Prix moyen (€)\" FROM grafana_listings_status ORDER BY listings DESC"
+          "rawSql": "SELECT CASE status WHEN 'draft' THEN 'Brouillon' WHEN 'published' THEN 'Publiée' WHEN 'sold' THEN 'Vendue' WHEN 'archived' THEN 'Archivée' ELSE status END AS Statut, listings AS Annonces FROM grafana_listings_status ORDER BY listings DESC"
         }
-      ]
+      ],
+      "options": {
+        "pieType": "donut",
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "value"
+          ]
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": true,
+          "fields": "/^Annonces$/"
+        },
+        "displayLabels": [
+          "name"
+        ],
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Publiée"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Vendue"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Brouillon"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Archivée"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": 11,
@@ -435,5 +599,41 @@
         }
       ]
     }
-  ]
+  ],
+  "links": [
+    {
+      "title": "Serveur Linux",
+      "type": "link",
+      "icon": "bolt",
+      "url": "/d/rYdddlPWk",
+      "asDropdown": false,
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "tags": []
+    },
+    {
+      "title": "Conteneurs Docker",
+      "type": "link",
+      "icon": "cube",
+      "url": "/d/chcars-docker",
+      "asDropdown": false,
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "tags": []
+    },
+    {
+      "title": "Serveur et application",
+      "type": "link",
+      "icon": "heart-rate",
+      "url": "/d/chcars-overview",
+      "asDropdown": false,
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "tags": []
+    }
+  ],
+  "graphTooltip": 1
 }

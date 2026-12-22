@@ -579,6 +579,19 @@ Un rollback ne défait pas le schéma : les migrations restent appliquées (elle
 doivent donc rester compatibles avec la version précédente). Pour revenir aussi
 sur les données, restaurer la sauvegarde prise avant la migration (ci-dessous).
 
+### Tableaux de bord Grafana
+
+Rangés en deux dossiers Grafana (`deploy/ansible/roles/monitoring/files/dashboards/`, un sous-dossier = un dossier) et reliés entre eux par des liens en haut de page. Page d'accueil : « Serveur et application ».
+
+| Dossier | Tableau | Origine |
+| --- | --- | --- |
+| CHCars | Serveur et application (sites en ligne, certificat, ressources, journaux) | maison |
+| CHCars | Audience et annonces (lit la base, voir ci-dessous) | maison |
+| Infrastructure | Serveur Linux — Node Exporter Full | [grafana.com n° 1860](https://grafana.com/grafana/dashboards/1860), figé dans le dépôt |
+| Infrastructure | Conteneurs Docker — cAdvisor | [grafana.com n° 19908](https://grafana.com/grafana/dashboards/19908), figé ; datasource et requêtes mémoire corrigées (une jauge n'a pas de `rate()`) |
+
+Mettre à jour un tableau communautaire = télécharger sa nouvelle révision, la remettre dans le dépôt avec le même `uid`, `datasource` = `prometheus`, puis rejouer le workflow « Server ».
+
 ### Grafana et la base
 
 Le tableau de bord « CHCars — audience et annonces » lit les **vues**

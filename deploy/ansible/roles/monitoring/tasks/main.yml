@@ -63,6 +63,8 @@
     - "{{ monitoring_dir }}/config"
     - "{{ monitoring_dir }}/config/grafana"
     - "{{ monitoring_dir }}/config/grafana/dashboards"
+    - "{{ monitoring_dir }}/config/grafana/dashboards/CHCars"
+    - "{{ monitoring_dir }}/config/grafana/dashboards/Infrastructure"
 
 # Compose lit .env en root : mot de passe Grafana à l'abri des autres comptes.
 - name: Secrets de la pile (.env)
@@ -114,19 +116,34 @@
     label: "{{ item.dest }}"
   notify: Appliquer la supervision
 
-- name: Tableau de bord Grafana
+# Tableaux de bord rangés par dossier Grafana (le nom du dossier = le sous-dossier).
+# Infrastructure : tableaux communautaires de grafana.com, figés dans le dépôt
+# (Node Exporter Full n° 1860, cAdvisor Docker Insights n° 19908 — datasource et
+# requêtes mémoire adaptées) ; CHCars : tableaux maison.
+- name: Anciens tableaux de bord à la racine (remplacés par les dossiers)
+  ansible.builtin.file:
+    path: "{{ monitoring_dir }}/config/grafana/dashboards/{{ item }}"
+    state: absent
+  loop: [chcars-overview.json, chcars-business.json]
+  notify: Appliquer la supervision
+
+- name: Tableaux de bord Grafana
   ansible.builtin.copy:
-    src: chcars-overview.json
-    dest: "{{ monitoring_dir }}/config/grafana/dashboards/chcars-overview.json"
+    src: "dashboards/{{ item }}"
+    dest: "{{ monitoring_dir }}/config/grafana/dashboards/{{ item }}"
     owner: root
     group: root
     mode: "0644"
+  loop:
+    - CHCars/serveur-et-application.json
+    - Infrastructure/node-exporter-full.json
+    - Infrastructure/docker-cadvisor.json
   notify: Appliquer la supervision
 
 - name: Tableau de bord métier (audience, réservations, historique)
   ansible.builtin.copy:
-    src: chcars-business.json
-    dest: "{{ monitoring_dir }}/config/grafana/dashboards/chcars-business.json"
+    src: dashboards/CHCars/audience-et-annonces.json
+    dest: "{{ monitoring_dir }}/config/grafana/dashboards/CHCars/audience-et-annonces.json"
     owner: root
     group: root
     mode: "0644"
@@ -136,7 +153,7 @@
 # Désactivé (ou retiré) : le tableau de bord disparaît de Grafana avec son fichier.
 - name: Tableau de bord métier retiré si la source n'est plus active
   ansible.builtin.file:
-    path: "{{ monitoring_dir }}/config/grafana/dashboards/chcars-business.json"
+    path: "{{ monitoring_dir }}/config/grafana/dashboards/CHCars/audience-et-annonces.json"
     state: absent
   when: not monitoring_db_enabled | bool
   notify: Appliquer la supervision
