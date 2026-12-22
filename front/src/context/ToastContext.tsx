@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -11,7 +12,6 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import Toast from "react-bootstrap/Toast";
 import ToastContainer from "react-bootstrap/ToastContainer";
 
 export type ToastVariant = "success" | "info" | "warning" | "danger";
@@ -100,33 +100,50 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           // Under the navigation bar (it would hide the account menu otherwise).
           // No `position` prop: it adds `top-0 !important`, which beats the offset.
           <ToastContainer className="position-fixed end-0 p-3" style={{ zIndex: 2000, top: 64 }}>
-            {items.map((item) => {
-              return (
-                <Toast
-                  key={item.id}
-                  style={{ borderLeft: `4px solid var(--bs-${item.variant})` }}
-                  autohide
-                  delay={durationOf(item.variant, item.message)}
-                  onClose={() => dismiss(item.id)}
-                  role={item.variant === "danger" ? "alert" : "status"}
-                  aria-live={item.variant === "danger" ? "assertive" : "polite"}
-                >
-                  <Toast.Body className="d-flex align-items-start gap-3">
-                    <span className="flex-grow-1">{item.message}</span>
-                    <button
-                      type="button"
-                      className="btn-close btn-close-sm mt-1"
-                      aria-label="×"
-                      onClick={() => dismiss(item.id)}
-                    />
-                  </Toast.Body>
-                </Toast>
-              );
-            })}
+            {items.map((item) => (
+              <ToastCard key={item.id} item={item} onClose={() => dismiss(item.id)} />
+            ))}
           </ToastContainer>,
           document.body,
         )}
     </ToastContext.Provider>
+  );
+}
+
+/**
+ * One toast: plain Bootstrap markup rather than `react-bootstrap`'s `Toast`,
+ * which forces `role="alert"` on every toast (a « compte créé » must be
+ * announced politely, only errors assertively).
+ */
+function ToastCard({ item, onClose }: { item: ToastItem; onClose: () => void }) {
+  const delay = durationOf(item.variant, item.message);
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+  useEffect(() => {
+    const timer = window.setTimeout(() => closeRef.current(), delay);
+    return () => window.clearTimeout(timer);
+  }, [delay]);
+  const isError = item.variant === "danger";
+  return (
+    <div
+      className="toast show"
+      style={{ borderLeft: `4px solid var(--bs-${item.variant})` }}
+      role={isError ? "alert" : "status"}
+      aria-live={isError ? "assertive" : "polite"}
+      aria-atomic="true"
+    >
+      <div className="toast-body d-flex align-items-start gap-3">
+        <span className="flex-grow-1">{item.message}</span>
+        <button
+          type="button"
+          className="btn-close btn-close-sm mt-1"
+          aria-label="×"
+          onClick={onClose}
+        />
+      </div>
+    </div>
   );
 }
 
