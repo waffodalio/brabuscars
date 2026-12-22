@@ -44,3 +44,24 @@ export const SUPER_ADMIN_NAV_GROUP: NavGroup = {
   title: "Comptes",
   items: [{ href: "/admin/utilisateurs", label: "Utilisateurs", icon: ADMIN_ICONS.users }],
 };
+
+/** Pages of the garage register and invoicing: hidden in showcase mode. */
+const GARAGE_PREFIXES = ["/admin/stock", "/admin/ventes", "/admin/finances"];
+
+export function isGaragePath(href: string): boolean {
+  return GARAGE_PREFIXES.some((prefix) => href === prefix || href.startsWith(`${prefix}/`));
+}
+
+/**
+ * The menu groups to show. `showcase`: `true` = showcase mode, `false` =
+ * full garage mode, `null` = not known yet (company still loading) — the
+ * garage pages stay hidden until the mode is known, so a showcase site never
+ * flashes them.
+ */
+export function adminNavGroups(showcase: boolean | null, superAdmin: boolean): NavGroup[] {
+  const groups = superAdmin ? [...ADMIN_NAV_GROUPS, SUPER_ADMIN_NAV_GROUP] : ADMIN_NAV_GROUPS;
+  if (showcase === false) return groups;
+  return groups
+    .map((group) => ({ ...group, items: group.items.filter((item) => !isGaragePath(item.href)) }))
+    .filter((group) => group.items.length > 0);
+}

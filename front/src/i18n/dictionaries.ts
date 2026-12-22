@@ -249,6 +249,34 @@ export const fr = {
     profile: "Profil",
     name: "Nom",
     email: "Adresse e-mail",
+    install: {
+      title: "Ajouter BrabusCars à l'écran d'accueil",
+      intro:
+        "Ouvrez le site d'un geste depuis votre téléphone. Rien n'est téléchargé : c'est un raccourci vers le site, avec son icône.",
+      iphoneTitle: "iPhone et iPad (Safari)",
+      iphoneSteps: [
+        "Ouvrez le site dans Safari.",
+        "Touchez le bouton Partager (le carré avec une flèche vers le haut).",
+        "Choisissez « Sur l'écran d'accueil », puis « Ajouter ».",
+      ],
+      androidTitle: "Android (Chrome)",
+      androidSteps: [
+        "Ouvrez le site dans Chrome.",
+        "Touchez le menu ⋮ en haut à droite.",
+        "Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+      ],
+    },
+  },
+  // Short messages shown over the page and gone after a few seconds (ToastContext).
+  toasts: {
+    accountCreated: (name: string) => `Compte créé. Bienvenue ${name} !`,
+    signedIn: (name: string) => `Connexion réussie. Bonjour ${name}.`,
+    signedOut: "Vous êtes déconnecté.",
+    favoriteAdded: "Ajouté à vos favoris.",
+    favoriteRemoved: "Retiré de vos favoris.",
+    alertRemoved: "Alerte supprimée.",
+    reservationSent: "Votre demande a été transmise au garage.",
+    reservationCancelled: "Votre demande a été annulée.",
   },
   alerts: {
     create: "Créer une alerte",
@@ -849,6 +877,34 @@ export const en: Dictionary = {
     profile: "Profile",
     name: "Name",
     email: "Email address",
+    install: {
+      title: "Add BrabusCars to your home screen",
+      intro:
+        "Open the site in one tap from your phone. Nothing is downloaded: it is a shortcut to the website, with its icon.",
+      iphoneTitle: "iPhone and iPad (Safari)",
+      iphoneSteps: [
+        "Open the site in Safari.",
+        "Tap the Share button (the square with an arrow pointing up).",
+        "Choose “Add to Home Screen”, then “Add”.",
+      ],
+      androidTitle: "Android (Chrome)",
+      androidSteps: [
+        "Open the site in Chrome.",
+        "Tap the ⋮ menu at the top right.",
+        "Choose “Install app” or “Add to Home screen”.",
+      ],
+    },
+  },
+  // Short messages shown over the page and gone after a few seconds (ToastContext).
+  toasts: {
+    accountCreated: (name: string) => `Account created. Welcome ${name}!`,
+    signedIn: (name: string) => `Signed in. Hello ${name}.`,
+    signedOut: "You are signed out.",
+    favoriteAdded: "Added to your favourites.",
+    favoriteRemoved: "Removed from your favourites.",
+    alertRemoved: "Alert deleted.",
+    reservationSent: "Your request has been sent to the garage.",
+    reservationCancelled: "Your request has been cancelled.",
   },
   alerts: {
     create: "Create an alert",
@@ -1447,6 +1503,34 @@ export const nl: Dictionary = {
     profile: "Profiel",
     name: "Naam",
     email: "E-mailadres",
+    install: {
+      title: "BrabusCars toevoegen aan uw startscherm",
+      intro:
+        "Open de website met één tik vanaf uw telefoon. Er wordt niets gedownload: het is een snelkoppeling naar de website, met een eigen pictogram.",
+      iphoneTitle: "iPhone en iPad (Safari)",
+      iphoneSteps: [
+        "Open de website in Safari.",
+        "Tik op de knop Deel (het vierkant met een pijl omhoog).",
+        "Kies “Zet op beginscherm” en daarna “Voeg toe”.",
+      ],
+      androidTitle: "Android (Chrome)",
+      androidSteps: [
+        "Open de website in Chrome.",
+        "Tik rechtsboven op het menu ⋮.",
+        "Kies “App installeren” of “Toevoegen aan startscherm”.",
+      ],
+    },
+  },
+  // Short messages shown over the page and gone after a few seconds (ToastContext).
+  toasts: {
+    accountCreated: (name: string) => `Account aangemaakt. Welkom ${name}!`,
+    signedIn: (name: string) => `Aangemeld. Dag ${name}.`,
+    signedOut: "U bent afgemeld.",
+    favoriteAdded: "Toegevoegd aan uw favorieten.",
+    favoriteRemoved: "Verwijderd uit uw favorieten.",
+    alertRemoved: "Melding verwijderd.",
+    reservationSent: "Uw aanvraag is naar de garage verstuurd.",
+    reservationCancelled: "Uw aanvraag is geannuleerd.",
   },
   alerts: {
     create: "Zoekmelding aanmaken",

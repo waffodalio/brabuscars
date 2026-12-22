@@ -196,6 +196,7 @@ et vivre dans `back/.env.production.local`.
 | `COMPANY_VAT_NUMBER` / `COMPANY_IBAN` / `COMPANY_BIC` | n° de TVA, IBAN et BIC de la concession, imprimés sur les bons de commande et factures (pied de page) ; facultatifs mais recommandés. Le n° de TVA sert aussi de n° d'entreprise (BCE) dans les mentions légales |
 | `COMPANY_LEGAL_NAME` / `COMPANY_HOSTING` | pages Mentions légales / Confidentialité : raison sociale avec sa forme (« BrabusCars SRL », défaut `COMPANY_NAME`) et hébergeur du serveur (nom + adresse, ex. « OVH SAS, 2 rue Kellermann, 59100 Roubaix, France ») ; facultatifs, mais l'hébergeur est attendu dans les mentions légales |
 | `COMPANY_INSTAGRAM_URL` | compte Instagram affiché dans le pied de page (optionnel, `https://` uniquement ; icône masquée si vide) |
+| `SHOWCASE_MODE` | `true` = **mode vitrine** : le site ne gère que les annonces (défaut `false`). Voir `CLAUDE.md` § « Mode vitrine » : stock du garage et facturation masqués (404 sur `/api/stock` et `/api/sales`, retirés du menu admin), l'annonce porte toutes les infos du véhicule + au moins une photo pour être publiée. Rien n'est supprimé : repasser à `false` réactive tout. À mettre dans le `.env` de l'environnement concerné |
 
 ### Frontend
 
@@ -494,6 +495,9 @@ sert à administrer la base en local : `mariadb -h 127.0.0.1 -P 3012 -u …`).
    `MONITORING_SMTP_FROM` et secret `MONITORING_SMTP_PASSWORD` (Brevo) ; sans
    elles, les alertes restent visibles dans Grafana. Tunnel SSH en repli :
    `ssh -L 3020:127.0.0.1:3020 <serveur>` puis `http://localhost:3020`.
+   **Tableaux de bord métier** (facultatif, § « Grafana et la base » plus bas) :
+   audience, actions des visiteurs, réservations et historique des annonces,
+   lus dans la base de production par un compte en lecture seule.
 2. **Un `.env` par environnement**, dans son `DEPLOY_PATH` (jamais versionné).
    Exemple préprod — en prod : `chcars-prod`, `brabuscars.be`, `chcars_prod`,
    `chcarsprod`, ports 3010 / 3011 / 3012 :
@@ -574,6 +578,47 @@ précédente.
 Un rollback ne défait pas le schéma : les migrations restent appliquées (elles
 doivent donc rester compatibles avec la version précédente). Pour revenir aussi
 sur les données, restaurer la sauvegarde prise avant la migration (ci-dessous).
+
+### Grafana et la base
+
+Le tableau de bord « CHCars — audience et annonces » lit les **vues**
+`grafana_*` de la base de production (migrations 016 et 017) : totaux par jour,
+titres d'annonces, jamais d'e-mail, de nom, de téléphone, de message ni
+d'identifiant de visiteur. Un compte MariaDB dédié n'a le droit de lire **que
+ces vues**, pas les tables. Mise en place, une seule fois (la création du
+compte reste manuelle, comme celle des autres comptes) :
+
+1. Après le déploiement de la production (les vues existent), sur le serveur :
+
+   ```bash
+   cd <DEPLOY_PATH prod>
+   docker compose exec mariadb mariadb -uroot -p
+   ```
+
+   ```sql
+   CREATE USER 'chcarsgrafana'@'%' IDENTIFIED BY '<mot de passe>';
+   GRANT SELECT ON chcars_prod.grafana_page_views_daily     TO 'chcarsgrafana'@'%';
+   GRANT SELECT ON chcars_prod.grafana_events_daily         TO 'chcarsgrafana'@'%';
+   GRANT SELECT ON chcars_prod.grafana_reservations_daily   TO 'chcarsgrafana'@'%';
+   GRANT SELECT ON chcars_prod.grafana_activity_daily       TO 'chcarsgrafana'@'%';
+   GRANT SELECT ON chcars_prod.grafana_listings_status      TO 'chcarsgrafana'@'%';
+   GRANT SELECT ON chcars_prod.grafana_listing_changes      TO 'chcarsgrafana'@'%';
+   ```
+
+   Mot de passe : ≥ 12 caractères, lettres / chiffres / `_ . -` seulement
+   (`openssl rand -hex 16` convient). `'%'` reste sans risque : MariaDB
+   n'écoute qu'en local et sur le réseau Docker de la production.
+2. Secret GitHub `GRAFANA_DB_PASSWORD` = ce mot de passe.
+3. Rejouer le workflow « Server ». Le rôle fait rejoindre à Grafana — et à
+   lui seul — le réseau Docker `chcars-prod_default`
+   (`monitoring_db_network`, `monitoring_db_name`, `monitoring_db_user` dans
+   `roles/monitoring/defaults`) et ajoute la source « CHCars (base) » et le
+   tableau de bord. Sans le secret, ou si ce réseau n'existe pas encore, cette
+   partie est ignorée (avertissement) et le reste de la supervision s'applique.
+
+Une nouvelle vue pour Grafana : préfixe `grafana_`, aucune donnée personnelle,
+nouvelle migration, puis `GRANT SELECT` à la main sur cette vue. La préprod
+n'est pas branchée (une seule source, la production).
 
 ### Sauvegardes de la base
 

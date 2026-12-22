@@ -48,6 +48,8 @@ env:
   # Supervision (rôle monitoring, seulement si manage_monitoring) : lus par
   # Ansible dans l'environnement. Vides = alertes par e-mail désactivées.
   GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+  # Compte MariaDB en lecture seule pour les tableaux de bord métier (facultatif).
+  GRAFANA_DB_PASSWORD: ${{ secrets.GRAFANA_DB_PASSWORD }}
   MONITORING_SMTP_PASSWORD: ${{ secrets.MONITORING_SMTP_PASSWORD }}
   MONITORING_ALERT_EMAIL: ${{ vars.MONITORING_ALERT_EMAIL }}
   MONITORING_SMTP_HOST: ${{ vars.MONITORING_SMTP_HOST }}

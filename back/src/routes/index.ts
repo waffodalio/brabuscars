@@ -14,6 +14,7 @@ import { reservationRouter } from "./reservation.routes";
 import { saleRouter } from "./sale.routes";
 import { stockVehicleRouter } from "./stockVehicle.routes";
 import { searchAlertRouter } from "./searchAlert.routes";
+import { garageOnly } from "../middlewares/garageOnly";
 
 /**
  * Root API router. Every resource router is mounted here; the whole tree is
@@ -33,6 +34,7 @@ apiRouter.use("/favorites", favoriteRouter);
 apiRouter.use("/contact", contactRouter);
 apiRouter.use("/analytics", analyticsRouter);
 apiRouter.use("/reservations", reservationRouter);
-apiRouter.use("/sales", saleRouter);
-apiRouter.use("/stock", stockVehicleRouter);
+// Garage register and invoicing: unavailable in showcase mode (SHOWCASE_MODE).
+apiRouter.use("/sales", garageOnly, saleRouter);
+apiRouter.use("/stock", garageOnly, stockVehicleRouter);
 apiRouter.use("/alerts", searchAlertRouter);

@@ -14,9 +14,11 @@ import {
   toListingPayload,
   type ListingFormState,
 } from "@/components/admin/ListingFormFields";
+import { ShowcaseNewListing } from "@/components/admin/ShowcaseNewListing";
 import { StockVehicleSummary } from "@/components/admin/StockVehicleSummary";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { useLanguage } from "@/context/LanguageContext";
+import { useShowcase } from "@/hooks/useShowcase";
 import { carModelService } from "@/services/carModelService";
 import { categoryService } from "@/services/categoryService";
 import { listingService } from "@/services/listingService";
@@ -58,6 +60,13 @@ function formFromCar(car: StockVehicle): ListingFormState {
  * equipment, warranty, photos; the technical data come from the car.
  */
 export default function NewListingPage() {
+  const showcase = useShowcase();
+  if (showcase === null) return <Spinner animation="border" role="status" aria-label="Chargement" />;
+  // Showcase mode: no garage register, the listing holds everything.
+  return showcase ? <ShowcaseNewListing /> : <GarageNewListing />;
+}
+
+function GarageNewListing() {
   const router = useRouter();
   const { withLocale } = useLanguage();
 

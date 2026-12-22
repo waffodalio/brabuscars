@@ -47,7 +47,7 @@ export default function AdminStatisticsPage() {
         <div>
           <h1 className="h3 mb-1">Statistiques</h1>
           <p className="text-secondary small mb-0">
-            Audience du site, intérêt pour les annonces et état du stock.
+            Audience du site, intérêt pour les annonces et annonces en ligne.
             {loadedAt && <> · Mis à jour à {timeFormat.format(loadedAt)}</>}
           </p>
         </div>

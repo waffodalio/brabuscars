@@ -38,9 +38,9 @@ interface LegalTexts {
 
 /** Date shown under both titles: change it with the texts. */
 const UPDATED: Record<Locale, string> = {
-  fr: "Dernière mise à jour : 13 novembre 2026",
-  en: "Last updated: 13 November 2026",
-  nl: "Laatst bijgewerkt: 13 november 2026",
+  fr: "Dernière mise à jour : 21 décembre 2026",
+  en: "Last updated: 21 December 2026",
+  nl: "Laatst bijgewerkt: 21 december 2026",
 };
 
 const APD = {
@@ -110,7 +110,7 @@ const fr: LegalTexts = {
           "Alertes de recherche, si vous en créez : les critères choisis (marque, modèle, prix, année…) et la langue des e-mails. Finalité : vous prévenir par e-mail quand un véhicule correspondant est mis en vente. Base : votre demande ; chaque alerte se supprime à tout moment depuis « Mon compte ».",
           "Formulaire de contact : nom, adresse e-mail et message. Finalité : vous répondre. Base : notre intérêt légitime à répondre aux demandes qui nous sont adressées.",
           "Achat d'un véhicule : coordonnées de l'acheteur sur le bon de commande et la facture. Base : l'exécution du contrat de vente et nos obligations légales comptables et fiscales.",
-          "Mesure d'audience interne, uniquement avec votre accord : un identifiant aléatoire (cookie chcars_visitor_id), la page vue et sa date. Ni adresse IP, ni navigateur, ni paramètres d'adresse ne sont enregistrés, et rien n'est transmis à un tiers. Base : votre consentement, retirable à tout moment.",
+          "Mesure d'audience interne, uniquement avec votre accord : un identifiant aléatoire (cookie chcars_visitor_id), les pages vues avec leur date, le temps passé sur chacune (onglet affiché) et quelques actions (appel, partage, demande de réservation, itinéraire, ajout au comparateur) avec l'annonce concernée. Cet identifiant n'est jamais relié à votre compte. Ni adresse IP, ni navigateur, ni paramètres d'adresse ne sont enregistrés, et rien n'est transmis à un tiers. Base : votre consentement, retirable à tout moment.",
           "Sécurité du site : votre adresse IP est utilisée en mémoire, quelques minutes, pour limiter les tentatives abusives (connexion, formulaires). Base : notre intérêt légitime à protéger le site et vos comptes.",
         ],
       },
@@ -226,7 +226,7 @@ const en: LegalTexts = {
           "Search alerts, if you create any: the chosen criteria (brand, model, price, year…) and the language of the e-mails. Purpose: telling you by e-mail when a matching car is put up for sale. Basis: your request; each alert can be deleted at any time from “My account”.",
           "Contact form: name, e-mail address and message. Purpose: replying to you. Basis: our legitimate interest in answering the requests sent to us.",
           "Buying a vehicle: the buyer's details on the purchase order and invoice. Basis: performance of the sale contract and our legal accounting and tax obligations.",
-          "Internal audience measurement, only with your consent: a random identifier (cookie chcars_visitor_id), the page viewed and its date. No IP address, browser or address parameters are recorded, and nothing is shared with a third party. Basis: your consent, which you can withdraw at any time.",
+          "Internal audience measurement, only with your consent: a random identifier (cookie chcars_visitor_id), the pages viewed with their date, the time spent on each (tab in view) and a few actions (call, share, booking request, directions, adding to the comparison) with the listing concerned. This identifier is never linked to your account. No IP address, browser or address parameters are recorded, and nothing is shared with a third party. Basis: your consent, which you can withdraw at any time.",
           "Website security: your IP address is used in memory, for a few minutes, to limit abusive attempts (sign-in, forms). Basis: our legitimate interest in protecting the website and your accounts.",
         ],
       },
@@ -342,7 +342,7 @@ const nl: LegalTexts = {
           "Zoekmeldingen, als u ze aanmaakt: de gekozen criteria (merk, model, prijs, bouwjaar…) en de taal van de e-mails. Doel: u per e-mail verwittigen wanneer een passende wagen te koop staat. Grondslag: uw verzoek; elke zoekmelding kunt u op elk moment verwijderen via „Mijn account”.",
           "Contactformulier: naam, e-mailadres en bericht. Doel: u antwoorden. Grondslag: ons gerechtvaardigd belang om de aanvragen die we ontvangen te beantwoorden.",
           "Aankoop van een voertuig: gegevens van de koper op de bestelbon en de factuur. Grondslag: uitvoering van de koopovereenkomst en onze wettelijke boekhoudkundige en fiscale verplichtingen.",
-          "Interne bezoekersmeting, alleen met uw toestemming: een willekeurige id (cookie chcars_visitor_id), de bekeken pagina en de datum. Geen IP-adres, browser of adresparameters, en niets wordt met derden gedeeld. Grondslag: uw toestemming, die u altijd kunt intrekken.",
+          "Interne bezoekersmeting, alleen met uw toestemming: een willekeurige id (cookie chcars_visitor_id), de bekeken pagina's met datum, de tijd op elke pagina (tabblad zichtbaar) en enkele acties (bellen, delen, reserveringsaanvraag, routebeschrijving, toevoegen aan de vergelijking) met de betrokken advertentie. Deze id wordt nooit aan uw account gekoppeld. Geen IP-adres, browser of adresparameters, en niets wordt met derden gedeeld. Grondslag: uw toestemming, die u altijd kunt intrekken.",
           "Beveiliging van de website: uw IP-adres wordt enkele minuten in het geheugen gebruikt om misbruik te beperken (aanmelden, formulieren). Grondslag: ons gerechtvaardigd belang om de website en uw accounts te beschermen.",
         ],
       },

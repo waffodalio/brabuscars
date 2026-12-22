@@ -18,4 +18,6 @@ export interface Company {
   legalName: string;
   /** Hosting provider, name + address — `null` when not configured. */
   hosting: string | null;
+  /** Showcase mode: only listings are managed (no garage register, no invoicing). */
+  showcase: boolean;
 }

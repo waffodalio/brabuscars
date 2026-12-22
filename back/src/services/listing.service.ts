@@ -19,6 +19,12 @@ import { listingImageService } from "./listingImage.service";
 import { reservationService } from "./reservation.service";
 import { announceListing } from "./searchAlert.service";
 import { normalizeWarranty, uniqueValues } from "../utils/listingWarranty";
+import { env } from "../config/env";
+import { listingImageRepository } from "../repositories/listingImage.repository";
+import { stockVehicleImageRepository } from "../repositories/stockVehicleImage.repository";
+import { publishProblem } from "../utils/listingPublishRules";
+import { diffSnapshots, snapshotOf } from "../utils/listingHistory";
+import { listingHistoryService } from "./listingHistory.service";
 
 /** A listing plus whether it is currently held for a customer. */
 export type PublicListing = ListingResponse & { reserved: boolean };
@@ -111,11 +117,18 @@ export const listingService = {
       const vehicle = await stockVehicleRepository.findOneBy({ id: dto.stockVehicleId });
       if (vehicle) await syncListingFromVehicle(vehicle);
     }
+    await listingHistoryService.record({
+      listingId: saved.id,
+      title: saved.title,
+      actorId: actor.id,
+      action: "created",
+    });
     return toListingResponse(await loadOrFail(saved.id));
   },
 
-  async update(id: number, dto: UpdateListingDto): Promise<ListingResponse> {
+  async update(actor: Actor, id: number, dto: UpdateListingDto): Promise<ListingResponse> {
     const listing = await loadOrFail(id);
+    const before = snapshotOf(listing);
 
     if (dto.modelId !== undefined && dto.modelId !== listing.modelId) {
       await assertModelExists(dto.modelId);
@@ -161,10 +174,18 @@ export const listingService = {
     }
 
     await listingRepository.save(listing);
+    await listingHistoryService.record({
+      listingId: id,
+      title: listing.title,
+      actorId: actor.id,
+      action: "updated",
+      changes: diffSnapshots(before, snapshotOf(listing)),
+    });
     return toListingResponse(await loadOrFail(id));
   },
 
   async updateStatus(
+    actor: Actor,
     id: number,
     status: ListingStatus,
   ): Promise<ListingResponse> {
@@ -176,18 +197,34 @@ export const listingService = {
     const change = { current: listing.status, next: status, vehicleStatus: vehicle?.status ?? null, invoiced };
     const problem = listingStatusProblem(change);
     if (problem) throw ApiError.conflict(problem);
+    if (env.SHOWCASE_MODE && status === "published" && listing.status !== "published") {
+      // Own photos, or the linked vehicle's when the listing still has one.
+      const photoCount =
+        (await listingImageRepository.countForListing(id)) +
+        (vehicle ? await stockVehicleImageRepository.countForVehicle(vehicle.id) : 0);
+      const missing = publishProblem({ photoCount });
+      if (missing) throw ApiError.conflict(missing, { reason: "no_photo" });
+    }
     // Un-selling a car sold by hand (no invoice): the car is back in stock.
     if (vehicle && reopensVehicle(change)) {
       await stockVehicleRepository.update({ id: vehicle.id }, { status: "in_stock", exitDate: null, exitReason: null });
     }
 
     const newlyPublished = status === "published" && listing.status !== "published";
+    const previousStatus = listing.status;
     listing.status = status;
     if (status === "published" && listing.publishedAt === null) {
       listing.publishedAt = new Date();
     }
 
     await listingRepository.save(listing);
+    await listingHistoryService.record({
+      listingId: id,
+      title: listing.title,
+      actorId: actor.id,
+      action: "status",
+      changes: [{ field: "status", from: previousStatus, to: status }],
+    });
     // Customers whose saved search matches are e-mailed (after the response).
     if (newlyPublished) announceListing(id);
     // Marked sold by hand: the garage register is told (its car leaves the stock).
@@ -200,8 +237,8 @@ export const listingService = {
    * progress on it: deleting would silently remove the customers' requests
    * (cascade) — they must be declined / cancelled first, which tells them.
    */
-  async remove(id: number): Promise<void> {
-    await loadOrFail(id); // 404 if missing
+  async remove(actor: Actor, id: number): Promise<void> {
+    const listing = await loadOrFail(id); // 404 if missing
     const open = await reservationService.countOpenForListing(id);
     if (open > 0) {
       throw ApiError.conflict(
@@ -221,5 +258,12 @@ export const listingService = {
     if (!result.affected) {
       throw ApiError.notFound(`Listing ${id} not found`);
     }
+    // The row survives with the listing's title (its listing_id became NULL).
+    await listingHistoryService.record({
+      listingId: null,
+      title: listing.title,
+      actorId: actor.id,
+      action: "deleted",
+    });
   },
 };

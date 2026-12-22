@@ -7,7 +7,7 @@ import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
-import { ErrorAlert } from "@/components/ErrorAlert";
+import { ToastMessage } from "@/components/ToastMessage";
 import { PrivacyNotice } from "@/components/PrivacyNotice";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { useAuth } from "@/context/AuthContext";
@@ -61,7 +61,7 @@ export default function RegisterPage() {
       <Card.Body className="p-4">
       <h1 className="h4 mb-4">{t.auth.register.title}</h1>
 
-      <ErrorAlert message={error} />
+      <ToastMessage message={error} />
 
       <Form onSubmit={handleSubmit}>
         <Row>

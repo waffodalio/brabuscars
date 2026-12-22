@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useCompany } from "@/context/CompanyContext";
 import { useCookieConsent } from "@/context/CookieConsentContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { googleMapsDirectionsUrl } from "@/utils/mapLinks";
 
 /** 24×24 stroke icon (Feather-style), inherits `currentColor`. */
@@ -87,6 +88,7 @@ export function AppFooter() {
   const { user, initializing } = useAuth();
   const { reopen } = useCookieConsent();
   const { t, locale, withLocale } = useLanguage();
+  const track = useTrackEvent();
   const name = company?.name ?? "BrabusCars";
   // First segment after the locale: "" (home), "annonces", "contact", …
   const section = usePathname().split("/")[2] ?? "";
@@ -195,6 +197,7 @@ export function AppFooter() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="chc-footer-directions"
+                      onClick={() => track("directions")}
                     >
                       {t.footer.directions} →
                     </a>
@@ -202,7 +205,7 @@ export function AppFooter() {
                 </li>
                 <li>
                   <span className="chc-footer-contact-icon">{icons.phone}</span>
-                  <a href={`tel:${company.phone.replace(/\s/g, "")}`}>{company.phone}</a>
+                  <a href={`tel:${company.phone.replace(/\s/g, "")}`} onClick={() => track("call")}>{company.phone}</a>
                 </li>
                 <li>
                   <span className="chc-footer-contact-icon">{icons.mail}</span>

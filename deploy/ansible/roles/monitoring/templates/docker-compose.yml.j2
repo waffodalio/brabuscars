@@ -119,6 +119,9 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: ${GF_SECURITY_ADMIN_USER}
       GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD}
+{% if monitoring_db_enabled | bool %}
+      CHCARS_DB_PASSWORD: ${CHCARS_DB_PASSWORD}
+{% endif %}
       GF_SERVER_DOMAIN: {{ monitoring_domain }}
       GF_SERVER_ROOT_URL: https://{{ monitoring_domain }}/
       GF_USERS_ALLOW_SIGN_UP: "false"
@@ -139,7 +142,20 @@ services:
     depends_on:
       - prometheus
       - loki
+{% if monitoring_db_enabled | bool %}
+    # Seul Grafana rejoint le réseau de la production (pour lire les vues grafana_*).
+    networks:
+      - default
+      - chcars-db
+{% endif %}
 
+{% if monitoring_db_enabled | bool %}
+networks:
+  chcars-db:
+    external: true
+    name: {{ monitoring_db_network }}
+
+{% endif %}
 volumes:
   prometheus-data:
   alertmanager-data:

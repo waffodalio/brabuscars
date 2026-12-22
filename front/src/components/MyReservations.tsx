@@ -8,6 +8,7 @@ import Spinner from "react-bootstrap/Spinner";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 import { usePublicErrorMessage } from "@/hooks/usePublicErrorMessage";
 import { reservationService } from "@/services/reservationService";
 import type { Reservation } from "@/types/reservation";
@@ -26,6 +27,7 @@ import {
 export function MyReservations() {
   const { t, locale, withLocale } = useLanguage();
   const toMessage = usePublicErrorMessage();
+  const toast = useToast();
   const [items, setItems] = useState<Reservation[] | null>(null);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -51,8 +53,9 @@ export function MyReservations() {
       await reservationService.cancelMine(reservation.id);
       // A cancelled request leaves the list.
       setItems((current) => current?.filter((r) => r.id !== reservation.id) ?? null);
+      toast.success(t.toasts.reservationCancelled);
     } catch (err) {
-      setError(toMessage(err, t.reservation.error));
+      toast.error(toMessage(err, t.reservation.error));
     } finally {
       setBusyId(null);
     }

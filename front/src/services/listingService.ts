@@ -8,6 +8,7 @@ import type {
   ListingStatus,
   UpdateListingInput,
 } from "@/types/listing";
+import type { HistoryEntry } from "@/types/listingHistory";
 import type { FuelType, Transmission } from "@/types/vehicle";
 
 export interface ListingFilters {
@@ -83,6 +84,12 @@ export const listingService = {
       `/listings/${id}/status`,
       { status },
     );
+    return response.data;
+  },
+
+  /** Who changed what, and when (admin). */
+  async history(id: number): Promise<HistoryEntry[]> {
+    const response = await apiClient.get<ApiSuccess<HistoryEntry[]>>(`/listings/${id}/history`);
     return response.data;
   },
 

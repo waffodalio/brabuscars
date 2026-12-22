@@ -178,6 +178,7 @@ export default function EditListingPage() {
               categories={categories}
               onChange={set}
               lockTechnical={car !== null}
+              onModelsChange={car === null ? setModels : undefined}
             />
           </Card.Body>
         </Card>

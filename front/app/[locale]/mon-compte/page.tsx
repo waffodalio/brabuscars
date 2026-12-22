@@ -4,13 +4,14 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Card from "react-bootstrap/Card";
 import Spinner from "react-bootstrap/Spinner";
+import { InstallAppCard } from "@/components/InstallAppCard";
 import { MyReservations } from "@/components/MyReservations";
 import { MySearchAlerts } from "@/components/MySearchAlerts";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 /**
- * Signed-in account page: profile summary, reservations and search alerts. A forgotten
+ * Signed-in account page: profile summary, reservations, search alerts and how to add the site to the home screen. A forgotten
  * password is reset from the login page ("Forgot password?").
  */
 export default function AccountPage() {
@@ -48,6 +49,7 @@ export default function AccountPage() {
 
       <MyReservations />
       <MySearchAlerts />
+      <InstallAppCard />
     </section>
   );
 }

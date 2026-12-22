@@ -6,6 +6,7 @@ import Col from "react-bootstrap/Col";
 import InputGroup from "react-bootstrap/InputGroup";
 import Form from "react-bootstrap/Form";
 import Row from "react-bootstrap/Row";
+import { CatalogModelField } from "@/components/admin/CatalogModelField";
 import type { CarModel } from "@/types/carModel";
 import type { Category } from "@/types/category";
 import { fr } from "@/i18n/dictionaries";
@@ -209,6 +210,12 @@ interface Props {
    * are not typed here.
    */
   lockTechnical?: boolean;
+  /**
+   * When given, the model is chosen brand first, with « + Nouvelle marque /
+   * Nouveau modèle » right there (`CatalogModelField`) instead of a plain list
+   * of existing models. Used when the listing is the only record of the car.
+   */
+  onModelsChange?: (models: CarModel[]) => void;
 }
 
 /** Shared field set for the "create" and "edit" listing forms. */
@@ -218,6 +225,7 @@ export function ListingFormFields({
   categories,
   onChange,
   lockTechnical = false,
+  onModelsChange,
 }: Props) {
   const set =
     (
@@ -248,7 +256,19 @@ export function ListingFormFields({
   return (
     <>
       <Row>
-        {!lockTechnical && (
+        {!lockTechnical && onModelsChange && (
+          <Col sm={12}>
+            <div className="mb-4">
+              <CatalogModelField
+                models={models}
+                modelId={form.modelId}
+                onModelId={(modelId) => onChange("modelId", modelId)}
+                onModelsChange={onModelsChange}
+              />
+            </div>
+          </Col>
+        )}
+        {!lockTechnical && !onModelsChange && (
           <Col sm={7}>
             <Form.Group className="mb-4" controlId="listing-model">
               <Form.Label>Modèle</Form.Label>
@@ -268,7 +288,7 @@ export function ListingFormFields({
             </Form.Group>
           </Col>
         )}
-        <Col sm={lockTechnical ? 12 : 5}>
+        <Col sm={lockTechnical || onModelsChange ? 12 : 5}>
           <Form.Group className="mb-4" controlId="listing-category">
             <Form.Label>Catégorie</Form.Label>
             <Form.Select value={form.categoryId} onChange={set("categoryId")}>

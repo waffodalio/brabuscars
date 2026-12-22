@@ -9,9 +9,11 @@ import Col from "react-bootstrap/Col";
 import Form from "react-bootstrap/Form";
 import Modal from "react-bootstrap/Modal";
 import Row from "react-bootstrap/Row";
-import { ErrorAlert } from "@/components/ErrorAlert";
+import { ToastMessage } from "@/components/ToastMessage";
+import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 import { usePublicErrorMessage } from "@/hooks/usePublicErrorMessage";
 import { ApiClientError } from "@/services/apiClient";
 import { reservationService } from "@/services/reservationService";
@@ -58,10 +60,12 @@ export function ReservationPanel({
   const router = useRouter();
   const { t, locale, withLocale } = useLanguage();
   const toMessage = usePublicErrorMessage();
+  const toast = useToast();
   // Back from the login page to put aside a car held meanwhile: open nothing.
   const [type, setType] = useState<ReservationType | null>(() =>
     initialType === "hold" && listing.reserved ? null : initialType,
   );
+  const track = useTrackEvent();
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -74,6 +78,7 @@ export function ReservationPanel({
 
   function open(next: ReservationType) {
     if (initializing) return; // session not known yet
+    track("reserve_open");
     if (!user) {
       // Visitor: straight to the login page, back here afterwards with this form open.
       setReturnPath(`/${locale}${listingPath(listing)}?${RESERVE_PARAM}=${next}`);
@@ -112,6 +117,7 @@ export function ReservationPanel({
         locale,
       });
       setSent(true);
+      toast.success(t.toasts.reservationSent);
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 409) {
         const held = /already reserved/i.test(err.message);
@@ -186,7 +192,7 @@ export function ReservationPanel({
               <p className="small text-secondary">
                 <span className="fw-semibold text-body">{listing.title}</span>
               </p>
-              <ErrorAlert message={error} />
+              <ToastMessage message={error} />
               <Alert variant="light" className="border small py-2">
                 {t.reservation.accountNote(`${user.firstName} ${user.lastName}`)}
               </Alert>

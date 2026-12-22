@@ -6,10 +6,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 import { ApiClientError } from "@/services/apiClient";
 import { favoriteService } from "@/services/favoriteService";
 import type { Favorite } from "@/types/favorite";
@@ -31,6 +34,14 @@ const FavoritesContext = createContext<FavoritesContextValue | null>(null);
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const toast = useToast();
+  const { t } = useLanguage();
+  // Latest wording, read by the callbacks below without re-running the list
+  // load (which depends on `user` only) when the language changes.
+  const wording = useRef(t.toasts);
+  useEffect(() => {
+    wording.current = t.toasts;
+  }, [t]);
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -55,6 +66,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         try {
           const created = await favoriteService.add(intent);
           setFavorites((current) => [created, ...current]);
+          toast.success(wording.current.favoriteAdded);
         } catch {
           // ignore
         }
@@ -64,7 +76,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         setLoadFailed(true);
       })
       .finally(() => setLoading(false));
-  }, [user]);
+  }, [user, toast]);
 
   const favoriteIds = useMemo(
     () => new Set(favorites.map((favorite) => favorite.listingId)),
@@ -109,15 +121,17 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
               throw err;
             }
           }
+          toast.success(wording.current.favoriteRemoved);
         } else {
           const created = await favoriteService.add(listingId);
           setFavorites((current) => [created, ...current]);
+          toast.success(wording.current.favoriteAdded);
         }
       } finally {
         setPending(listingId, false);
       }
     },
-    [favoriteIds, favorites, setPending],
+    [favoriteIds, favorites, setPending, toast],
   );
 
   const value = useMemo<FavoritesContextValue>(

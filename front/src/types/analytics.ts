@@ -23,6 +23,10 @@ export interface Compared {
   previous: number;
 }
 
+/** Actions of a visitor worth counting — same list as the API's `SITE_EVENT_NAMES`. */
+export const SITE_EVENT_NAMES = ["call", "share", "directions", "reserve_open", "compare_add"] as const;
+export type SiteEventName = (typeof SITE_EVENT_NAMES)[number];
+
 export interface TopListing {
   listingId: number;
   title: string;
@@ -33,6 +37,10 @@ export interface TopListing {
   thumbnailUrl: string | null;
   views: number;
   visitors: number;
+  /** Average time on the page, in seconds (`null`: not measured yet). */
+  readSeconds: number | null;
+  /** Calls, shares, reservation requests… on it during the period. */
+  actions: number;
   /** All-time number of users who bookmarked it. */
   favorites: number;
   /** ISO date it went online, `null` if never published. */
@@ -119,6 +127,10 @@ export interface AnalyticsSummary {
   /** `bucket` is a site language, or `""` when unknown. */
   locales: { bucket: string; views: number }[];
   topListings: TopListing[];
+  /** Average time on a listing page, in seconds (`null`: not measured yet). */
+  listingReadSeconds: number | null;
+  /** Actions taken by visitors, by name. */
+  actionCounts: { name: SiteEventName; count: number }[];
   /** Paths without their locale prefix, e.g. `/annonces/12`. */
   topPages: { path: string; views: number }[];
   engagement: { favorites: Compared; messages: Compared; registrations: Compared };

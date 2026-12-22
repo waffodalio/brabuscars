@@ -8,7 +8,8 @@ import Offcanvas from "react-bootstrap/Offcanvas";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { ADMIN_ICONS, AdminIcon } from "./AdminIcon";
-import { ADMIN_NAV_GROUPS, SUPER_ADMIN_NAV_GROUP } from "./adminNav";
+import { useShowcase } from "@/hooks/useShowcase";
+import { adminNavGroups } from "./adminNav";
 import { OPEN_PALETTE_EVENT, useShortcutLabel } from "./CommandPalette";
 
 const ROLE_LABELS = { user: "Utilisateur", admin: "Admin", super_admin: "Super admin" };
@@ -33,10 +34,11 @@ export function AdminSidebar() {
   const { withLocale } = useLanguage();
   const [show, setShow] = useState(false);
   const shortcut = useShortcutLabel();
+  const showcase = useShowcase();
 
   if (!user || !isAdmin) return null;
 
-  const groups = isSuperAdmin ? [...ADMIN_NAV_GROUPS, SUPER_ADMIN_NAV_GROUP] : ADMIN_NAV_GROUPS;
+  const groups = adminNavGroups(showcase, isSuperAdmin);
   const activeHref = activeHrefOf(
     pathname,
     groups.flatMap((group) => group.items.map((item) => withLocale(item.href))),

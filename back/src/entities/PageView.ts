@@ -36,6 +36,10 @@ export class PageView {
   @Column({ name: "listing_id", type: "int", nullable: true })
   listingId!: number | null;
 
+  /** Seconds the page stayed in view; NULL when not reported (tab closed abruptly…). */
+  @Column({ name: "duration_seconds", type: "smallint", unsigned: true, nullable: true })
+  durationSeconds!: number | null;
+
   @CreateDateColumn({ name: "created_at", type: "datetime" })
   createdAt!: Date;
 }

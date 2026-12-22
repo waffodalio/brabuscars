@@ -2,11 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
-import { ErrorAlert } from "@/components/ErrorAlert";
+import { ToastMessage } from "@/components/ToastMessage";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePublicErrorMessage } from "@/hooks/usePublicErrorMessage";
 import { authService } from "@/services/authService";
@@ -45,14 +44,11 @@ export default function ForgotPasswordPage() {
       <Card.Body className="p-4">
         <h1 className="h4 mb-3">{t.auth.forgot.title}</h1>
 
-        {sent ? (
-          <Alert variant="success" role="status">
-            {t.auth.forgot.sent}
-          </Alert>
-        ) : (
+        <ToastMessage variant="info" message={sent ? t.auth.forgot.sent : ""} />
+        <ToastMessage message={error} />
+        <p className="text-secondary small">{t.auth.forgot.intro}</p>
+        {!sent && (
           <>
-            <p className="text-secondary small">{t.auth.forgot.intro}</p>
-            <ErrorAlert message={error} />
             <Form onSubmit={handleSubmit}>
               <Form.Group className="mb-3" controlId="forgot-email">
                 <Form.Label>{t.auth.forgot.email}</Form.Label>

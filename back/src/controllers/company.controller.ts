@@ -29,6 +29,8 @@ export const companyController = {
         // Legal notice / privacy pages.
         legalName: env.COMPANY_LEGAL_NAME ?? env.COMPANY_NAME,
         hosting: env.COMPANY_HOSTING ?? null,
+        // Showcase mode: the admin hides the garage register and invoicing.
+        showcase: env.SHOWCASE_MODE,
       }),
     );
   },

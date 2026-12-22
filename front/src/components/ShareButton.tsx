@@ -1,5 +1,6 @@
 "use client";
 
+import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { useEffect, useRef, useState } from "react";
 import Dropdown from "react-bootstrap/Dropdown";
 import { useLanguage } from "@/context/LanguageContext";
@@ -12,6 +13,7 @@ const SHARE = "M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13";
  */
 export function ShareButton({ title }: { title: string }) {
   const { t } = useLanguage();
+  const track = useTrackEvent();
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
@@ -22,6 +24,7 @@ export function ShareButton({ title }: { title: string }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(url());
+      track("share");
       setCopied(true);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setCopied(false), 2000);
@@ -36,6 +39,7 @@ export function ShareButton({ title }: { title: string }) {
     event.stopPropagation();
     try {
       await navigator.share({ title, text: t.details.shareText(title), url: url() });
+      track("share");
     } catch {
       /* cancelled by the user */
     }
@@ -60,6 +64,7 @@ export function ShareButton({ title }: { title: string }) {
           href={`https://wa.me/?text=${encodeURIComponent(`${t.details.shareText(title)} ${typeof window === "undefined" ? "" : url()}`)}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => track("share")}
         >
           {t.details.shareWhatsapp}
         </Dropdown.Item>

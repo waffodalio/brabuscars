@@ -139,8 +139,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const apiClient = {
   get: <T>(path: string) => request<T>(path),
-  post: <T>(path: string, data?: unknown) =>
+  /** `init` only for what a plain POST can't say, e.g. `keepalive` for a request sent as the page closes. */
+  post: <T>(path: string, data?: unknown, init?: Pick<RequestInit, "keepalive">) =>
     request<T>(path, {
+      ...init,
       method: "POST",
       body: data === undefined ? undefined : JSON.stringify(data),
     }),

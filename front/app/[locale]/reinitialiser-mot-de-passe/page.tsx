@@ -7,7 +7,7 @@ import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
-import { ErrorAlert } from "@/components/ErrorAlert";
+import { ToastMessage } from "@/components/ToastMessage";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePublicErrorMessage } from "@/hooks/usePublicErrorMessage";
@@ -86,7 +86,7 @@ export default function ResetPasswordPage() {
         ) : (
           <>
             <p className="text-secondary small">{t.auth.reset.intro}</p>
-            <ErrorAlert message={error} />
+            <ToastMessage message={error} />
             <Form onSubmit={handleSubmit}>
               <Form.Group className="mb-3" controlId="reset-password">
                 <Form.Label>{t.auth.reset.password}</Form.Label>

@@ -7,6 +7,7 @@ import {
   updateListingStatusSchema,
 } from "../dto/listing.dto";
 import { listingService } from "../services/listing.service";
+import { listingHistoryService } from "../services/listingHistory.service";
 import { hasRole } from "../middlewares/authenticate";
 import { actorOf } from "../utils/actor";
 import { ApiError } from "../utils/ApiError";
@@ -48,20 +49,25 @@ export const listingController = {
   async update(req: Request, res: Response): Promise<void> {
     const { id } = listingIdParamSchema.parse(req.params);
     const dto = updateListingSchema.parse(req.body);
-    const listing = await listingService.update(id, dto);
+    const listing = await listingService.update(actorOf(req), id, dto);
     res.status(200).json(success(listing));
   },
 
   async updateStatus(req: Request, res: Response): Promise<void> {
     const { id } = listingIdParamSchema.parse(req.params);
     const { status } = updateListingStatusSchema.parse(req.body);
-    const listing = await listingService.updateStatus(id, status);
+    const listing = await listingService.updateStatus(actorOf(req), id, status);
     res.status(200).json(success(listing));
+  },
+
+  async history(req: Request, res: Response): Promise<void> {
+    const { id } = listingIdParamSchema.parse(req.params);
+    res.status(200).json(success(await listingHistoryService.listFor(id)));
   },
 
   async remove(req: Request, res: Response): Promise<void> {
     const { id } = listingIdParamSchema.parse(req.params);
-    await listingService.remove(id);
+    await listingService.remove(actorOf(req), id);
     res.status(204).send();
   },
 };

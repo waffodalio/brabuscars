@@ -1,4 +1,5 @@
-import type { PageViewDto } from "../dto/analytics.dto";
+import type { PageDurationDto, PageViewDto, SiteEventDto } from "../dto/analytics.dto";
+import { siteEventRepository } from "../repositories/siteEvent.repository";
 import type { ListingStatus } from "../entities/Listing";
 import { contactMessageRepository } from "../repositories/contactMessage.repository";
 import { favoriteRepository } from "../repositories/favorite.repository";
@@ -29,6 +30,8 @@ import {
 
 /** CNIL guidance: audience-measurement data is kept at most 13 months. */
 const RETENTION_MONTHS = 13;
+/** A page left open longer than this is a forgotten tab: its time is capped. */
+const MAX_READING_SECONDS = 30 * 60;
 const TOP_LIMIT = 10;
 const UNSEEN_LIMIT = 5;
 const ENTRY_PAGES_LIMIT = 8;
@@ -52,6 +55,10 @@ export interface TopListing {
   thumbnailUrl: string | null;
   views: number;
   visitors: number;
+  /** Average time on the page, in seconds (null: not measured yet). */
+  readSeconds: number | null;
+  /** Calls, shares, reservation requests… on it during the period. */
+  actions: number;
   /** All-time number of users who bookmarked it. */
   favorites: number;
   /** When it went online (`null` if never published). */
@@ -99,6 +106,10 @@ export interface AnalyticsSummary {
   locales: CountRow<string>[];
   topListings: TopListing[];
   topPages: TopPageRow[];
+  /** Average time on a listing page, in seconds (null: not measured yet). */
+  listingReadSeconds: number | null;
+  /** Actions taken by visitors, by name. */
+  actionCounts: { name: string; count: number }[];
   engagement: {
     favorites: Compared;
     messages: Compared;
@@ -186,6 +197,30 @@ export const analyticsService = {
     });
   },
 
+  /** Time on the page the visitor just left. Capped at 30 min: a forgotten tab is not reading. */
+  async recordDuration(visitorId: string | undefined, dto: PageDurationDto): Promise<void> {
+    if (!visitorId || !UUID.test(visitorId)) return; // no consent: nothing kept
+    const parsed = parsePagePath(dto.path);
+    if (!parsed) return;
+    await pageViewRepository.recordDuration(
+      visitorId.toLowerCase(),
+      parsed.path,
+      Math.min(dto.seconds, MAX_READING_SECONDS),
+    );
+  },
+
+  /** One named action (call, share…), tied to the listing of the page when there is one. */
+  async recordEvent(visitorId: string | undefined, dto: SiteEventDto): Promise<void> {
+    if (!visitorId || !UUID.test(visitorId)) return; // no consent: nothing kept
+    const parsed = parsePagePath(dto.path);
+    if (!parsed) return;
+    const listingId =
+      parsed.listingId !== null && (await listingRepository.existsBy({ id: parsed.listingId }))
+        ? parsed.listingId
+        : null;
+    await siteEventRepository.insert({ visitorId: visitorId.toLowerCase(), name: dto.name, listingId });
+  },
+
   async summary(days: number): Promise<AnalyticsSummary> {
     const now = new Date();
     const { since, previousSince, previousUntil } = periodBounds(days, now);
@@ -223,6 +258,8 @@ export const analyticsService = {
       dailyRegistrations,
       stock,
       dailyVisits,
+      listingReadSeconds,
+      actionCounts,
     ] = await Promise.all([
       pageViewRepository.totals(since),
       pageViewRepository.totals(previousSince, previousUntil),
@@ -249,13 +286,17 @@ export const analyticsService = {
       userRepository.dailyRegistered(since),
       listingRepository.publishedStock(),
       pageViewRepository.dailyVisits(since, now),
+      pageViewRepository.averageListingReading(since),
+      siteEventRepository.countByName(since),
     ]);
     const visitsByDay = new Map(dailyVisits.map((row) => [row.day, row.visits]));
 
     const ids = topViews.map((row) => row.listingId);
-    const [listings, favoriteCounts] = await Promise.all([
+    const [listings, favoriteCounts, readTimes, actionsByListing] = await Promise.all([
       listingRepository.findByIds(ids),
       favoriteRepository.countByListings(ids),
+      pageViewRepository.readingTimes(since, ids),
+      siteEventRepository.countByListing(since, ids),
     ]);
     const listingsById = new Map(listings.map((listing) => [listing.id, listing]));
 
@@ -292,12 +333,16 @@ export const analyticsService = {
             price: listing.price,
             status: listing.status,
             thumbnailUrl: toListingResponse(listing).images[0]?.thumbnailUrl ?? null,
+            readSeconds: readTimes.get(row.listingId) ?? null,
+            actions: actionsByListing.get(row.listingId) ?? 0,
             favorites: favoriteCounts.get(row.listingId) ?? 0,
             publishedAt: listing.publishedAt?.toISOString() ?? null,
           },
         ];
       }),
       topPages,
+      listingReadSeconds,
+      actionCounts,
       engagement: { favorites, messages, registrations },
       activity: dailyActivity(dailyFavorites, dailyMessages, dailyRegistrations, since, now),
       catalog: {
@@ -316,9 +361,10 @@ export const analyticsService = {
   },
 
   /** Deletes views older than the retention period; returns how many. */
-  purgeExpired(): Promise<number> {
+  async purgeExpired(): Promise<number> {
     const limit = new Date();
     limit.setUTCMonth(limit.getUTCMonth() - RETENTION_MONTHS);
-    return pageViewRepository.purgeBefore(limit);
+    return (await Promise.all([pageViewRepository.purgeBefore(limit), siteEventRepository.purgeBefore(limit)]))
+      .reduce((total, count) => total + count, 0);
   },
 };

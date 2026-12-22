@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
-import { ErrorAlert } from "@/components/ErrorAlert";
+import { ToastMessage } from "@/components/ToastMessage";
 import { useLanguage } from "@/context/LanguageContext";
 import { ApiClientError } from "@/services/apiClient";
 import { usePublicErrorMessage } from "@/hooks/usePublicErrorMessage";
@@ -66,7 +66,7 @@ export function MfaCodeForm({
         </p>
       )}
 
-      <ErrorAlert message={error} />
+      <ToastMessage message={error} />
 
       <Form.Group className="mb-3" controlId="mfa-code">
         <Form.Label>

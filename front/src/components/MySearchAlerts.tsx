@@ -7,6 +7,7 @@ import Spinner from "react-bootstrap/Spinner";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 import { usePublicErrorMessage } from "@/hooks/usePublicErrorMessage";
 import { INTL_LOCALES } from "@/i18n/locales";
 import { searchAlertService } from "@/services/searchAlertService";
@@ -21,6 +22,7 @@ import { describeAlert } from "@/utils/searchAlerts";
 export function MySearchAlerts() {
   const { t, locale, withLocale } = useLanguage();
   const toMessage = usePublicErrorMessage();
+  const toast = useToast();
   const [items, setItems] = useState<SearchAlert[] | null>(null);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -52,8 +54,9 @@ export function MySearchAlerts() {
     try {
       await searchAlertService.remove(alert.id);
       setItems((current) => current?.filter((item) => item.id !== alert.id) ?? null);
+      toast.success(t.toasts.alertRemoved);
     } catch (err) {
-      setError(toMessage(err, t.alerts.removeError));
+      toast.error(toMessage(err, t.alerts.removeError));
     } finally {
       setBusyId(null);
     }

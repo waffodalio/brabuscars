@@ -31,6 +31,18 @@ monitoring_alerts_enabled: >-
   {{ (monitoring_alert_email_to | length > 0 and monitoring_smtp_host | length > 0
       and monitoring_smtp_from | length > 0) | bool }}
 
+# Tableaux de bord métier (audience, actions, réservations, historique) : Grafana
+# lit les vues `grafana_*` de la base de PRODUCTION avec un compte en lecture
+# seule limité à ces vues (migration 016 ; compte créé à la main, README
+# § « Grafana et la base »). Désactivé tant que le mot de passe est vide ou que
+# le réseau Docker de la production n'existe pas (le reste de la pile démarre).
+monitoring_db_password: "{{ lookup('ansible.builtin.env', 'GRAFANA_DB_PASSWORD') }}"
+monitoring_db_user: chcarsgrafana
+monitoring_db_name: chcars_prod
+# Réseau docker compose de la prod = <COMPOSE_PROJECT_NAME>_default ; service MariaDB « mariadb ».
+monitoring_db_network: chcars-prod_default
+monitoring_db_host: mariadb
+
 # Journaux : seuls les conteneurs de ces projets docker compose sont lus
 # (= COMPOSE_PROJECT_NAME des .env) — jamais ceux des autres sites du serveur.
 monitoring_log_projects: [chcars-prod, chcars-preprod]

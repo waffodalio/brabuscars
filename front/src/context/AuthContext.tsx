@@ -10,6 +10,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 import { onSessionEnd } from "@/services/apiClient";
 import { authService } from "@/services/authService";
 import { invalidateQueries } from "@/utils/queryCache";
@@ -51,6 +53,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [initializing, setInitializing] = useState(true);
   const [sessionExpired, setSessionExpired] = useState(false);
+  const toast = useToast();
+  const { t } = useLanguage();
   /** Latest user, for the listeners below (registered once). */
   const userRef = useRef<AuthUser | null>(null);
   useEffect(() => {
@@ -122,9 +126,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setSessionExpired(false);
       setUser(result);
+      toast.success(t.toasts.signedIn(result.firstName));
       return { mfaRequired: false };
     },
-    [],
+    [toast, t],
   );
 
   const startMfaEnrollment = useCallback(() => authService.mfaSetup(), []);
@@ -133,19 +138,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { user: verified, recoveryCodes } = await authService.mfaVerify(code);
     setSessionExpired(false);
     setUser(verified);
+    toast.success(t.toasts.signedIn(verified.firstName));
     return recoveryCodes;
-  }, []);
+  }, [toast, t]);
 
   const register = useCallback(async (input: RegisterInput) => {
     const created = await authService.register(input);
     setSessionExpired(false);
     setUser(created);
-  }, []);
+    toast.success(t.toasts.accountCreated(created.firstName));
+  }, [toast, t]);
 
   const logout = useCallback(async () => {
     await authService.logout();
     setUser(null);
-  }, []);
+    toast.success(t.toasts.signedOut);
+  }, [toast, t]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

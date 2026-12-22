@@ -5,6 +5,7 @@ import { CarModel } from "../entities/CarModel";
 import { Category } from "../entities/Category";
 import { Listing } from "../entities/Listing";
 import { PageView } from "../entities/PageView";
+import { SiteEvent } from "../entities/SiteEvent";
 import {
   PRICE_BANDS,
   VISIT_DURATION_BUCKETS,
@@ -364,6 +365,47 @@ export const pageViewRepository = AppDataSource.getRepository(PageView).extend({
       grouped(PRICE_BAND_SQL),
     ]);
     return { brands, categories, fuels, priceBands };
+  },
+
+  /**
+   * Stores the time spent on the visitor's latest view of `path` (within the
+   * last two hours) that has none yet. Returns whether a row was updated.
+   */
+  async recordDuration(visitorId: string, path: string, seconds: number): Promise<boolean> {
+    const since = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    const row = await this.createQueryBuilder("pv")
+      .select("pv.id", "id")
+      .where("pv.visitor_id = :visitorId AND pv.path = :path", { visitorId, path })
+      .andWhere("pv.duration_seconds IS NULL AND pv.created_at >= :since", { since })
+      .orderBy("pv.id", "DESC")
+      .limit(1)
+      .getRawOne<{ id: string }>();
+    if (!row) return false;
+    const result = await this.update({ id: row.id }, { durationSeconds: seconds });
+    return (result.affected ?? 0) > 0;
+  },
+
+  /** Average time on page, in seconds, over the views that have one, per listing. */
+  async readingTimes(since: Date, listingIds: number[]): Promise<Map<number, number>> {
+    if (listingIds.length === 0) return new Map();
+    const rows = await this.createQueryBuilder("pv")
+      .select("pv.listing_id", "listingId")
+      .addSelect("AVG(pv.duration_seconds)", "seconds")
+      .where("pv.created_at >= :since AND pv.listing_id IN (:...listingIds)", { since, listingIds })
+      .andWhere("pv.duration_seconds IS NOT NULL")
+      .groupBy("pv.listing_id")
+      .getRawMany<{ listingId: number; seconds: string }>();
+    return new Map(rows.map((row) => [Number(row.listingId), Math.round(Number(row.seconds))]));
+  },
+
+  /** Average time on a listing page over the period (null: no measure yet). */
+  async averageListingReading(since: Date): Promise<number | null> {
+    const row = await this.createQueryBuilder("pv")
+      .select("AVG(pv.duration_seconds)", "seconds")
+      .where("pv.created_at >= :since AND pv.listing_id IS NOT NULL", { since })
+      .andWhere("pv.duration_seconds IS NOT NULL")
+      .getRawOne<{ seconds: string | null }>();
+    return row?.seconds == null ? null : Math.round(Number(row.seconds));
   },
 
   async purgeBefore(date: Date): Promise<number> {

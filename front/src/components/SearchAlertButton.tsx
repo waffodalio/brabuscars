@@ -8,10 +8,11 @@ import Col from "react-bootstrap/Col";
 import Form from "react-bootstrap/Form";
 import Modal from "react-bootstrap/Modal";
 import Row from "react-bootstrap/Row";
-import { ErrorAlert } from "@/components/ErrorAlert";
+import { ToastMessage } from "@/components/ToastMessage";
 import { RangeOptionSelect } from "@/components/RangeOptionSelect";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 import { usePublicErrorMessage } from "@/hooks/usePublicErrorMessage";
 import { ApiClientError } from "@/services/apiClient";
 import { searchAlertService } from "@/services/searchAlertService";
@@ -63,6 +64,7 @@ export function SearchAlertButton({
   const { user, initializing } = useAuth();
   const { t, locale, withLocale } = useLanguage();
   const toMessage = usePublicErrorMessage();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FilterForm>(filters);
   const [saving, setSaving] = useState(false);
@@ -123,6 +125,7 @@ export function SearchAlertButton({
       await searchAlertService.create(criteria, locale);
       setOpen(false);
       setCreated(true);
+      toast.success(t.alerts.created);
     } catch (err) {
       const reason = conflictReason(err);
       setError(
@@ -175,7 +178,7 @@ export function SearchAlertButton({
           </Modal.Header>
           <Modal.Body>
             <p className="text-secondary small">{t.alerts.modalIntro}</p>
-            <ErrorAlert message={error} />
+            <ToastMessage message={error} />
             <Row className="g-3">
               <Form.Group as={Col} xs={6} md={4} controlId="alert-brand">
                 <Form.Label className="small mb-1">{t.listings.brand}</Form.Label>

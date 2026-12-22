@@ -14,3 +14,21 @@ datasources:
     access: proxy
     url: http://loki:3100
     editable: false
+{% if monitoring_db_enabled | bool %}
+  # MariaDB (production), lecture seule, vues grafana_* uniquement : aucune
+  # donnée personnelle (migration 016). Pilote MySQL, compatible MariaDB.
+  - name: CHCars (base)
+    uid: chcars-db
+    type: mysql
+    access: proxy
+    url: {{ monitoring_db_host }}:3306
+    user: {{ monitoring_db_user }}
+    editable: false
+    jsonData:
+      database: {{ monitoring_db_name }}
+      maxOpenConns: 4
+      maxIdleConns: 2
+      connMaxLifetime: 14400
+    secureJsonData:
+      password: $CHCARS_DB_PASSWORD
+{% endif %}

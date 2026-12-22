@@ -9,7 +9,7 @@ import Col from "react-bootstrap/Col";
 import Row from "react-bootstrap/Row";
 import { DailyViewsChart } from "@/components/admin/DailyViewsChart";
 import { useLanguage } from "@/context/LanguageContext";
-import type { AnalyticsSummary, Compared, SiteSection } from "@/types/analytics";
+import type { AnalyticsSummary, Compared, SiteEventName, SiteSection } from "@/types/analytics";
 import { LISTING_STATUSES } from "@/types/listing";
 import { durationDays, sinceDays } from "@/utils/dayCount";
 import { LISTING_STATUS_LABELS, LISTING_STATUS_VARIANTS } from "@/utils/listingLabels";
@@ -91,7 +91,7 @@ const SECTIONS = [
   { id: "stats-overview", label: "Vue d'ensemble" },
   { id: "stats-visits", label: "Visites" },
   { id: "stats-listings", label: "Annonces" },
-  { id: "stats-activity", label: "Activité & stock" },
+  { id: "stats-activity", label: "Activité & annonces" },
 ];
 
 function Panel({
@@ -471,6 +471,14 @@ function UnseenListings({ data }: { data: AnalyticsSummary }) {
   );
 }
 
+const ACTION_LABELS: Record<SiteEventName, string> = {
+  call: "Appels (touche « Appeler », numéro)",
+  share: "Partages d'annonce",
+  directions: "Itinéraires demandés",
+  reserve_open: "Réservations commencées",
+  compare_add: "Ajouts au comparateur",
+};
+
 function ListingsSection({ data }: { data: AnalyticsSummary }) {
   return (
     <Row className="g-3">
@@ -478,9 +486,30 @@ function ListingsSection({ data }: { data: AnalyticsSummary }) {
         <Panel
           icon={ICONS.trophy}
           title="Annonces les plus consultées"
-          subtitle="Vues des fiches sur la période · favoris cumulés"
+          subtitle="Vues des fiches sur la période · temps de lecture moyen · actions · favoris cumulés"
         >
           <TopListingsTable rows={data.topListings} />
+        </Panel>
+      </Col>
+      <Col xs={12} lg={5}>
+        <Panel
+          icon={ICONS.target}
+          title="Actions des visiteurs"
+          subtitle={
+            data.listingReadSeconds === null
+              ? "Appels, partages, demandes de réservation… sur la période"
+              : `Sur la période · lecture moyenne d'une fiche : ${formatDuration(data.listingReadSeconds)}`
+          }
+        >
+          <BarList
+            items={data.actionCounts.map((action) => ({
+              key: action.name,
+              label: ACTION_LABELS[action.name] ?? action.name,
+              value: action.count,
+            }))}
+            total={data.actionCounts.reduce((sum, action) => sum + action.count, 0)}
+            empty="Aucune action enregistrée sur la période (seuls les visiteurs ayant accepté la mesure d'audience sont comptés)."
+          />
         </Panel>
       </Col>
       <Col xs={12} lg={7}>
@@ -572,11 +601,11 @@ function ActivitySection({ data }: { data: AnalyticsSummary }) {
         </Panel>
       </Col>
       <Col xs={12} md={6} xl={7}>
-        <Panel icon={ICONS.box} title="Stock en ligne" subtitle="Annonces publiées, à l'instant">
+        <Panel icon={ICONS.box} title="Annonces publiées" subtitle="État à l'instant">
           <div className="chc-mini-figures mb-3">
             <MiniFigure label="Annonces en ligne" value={formatNumber(stock.count)} />
             <MiniFigure label="Prix moyen" value={stock.count > 0 ? formatEuros(stock.averagePrice) : "—"} />
-            <MiniFigure label="Valeur du stock" value={stock.count > 0 ? formatEuros(stock.totalValue, true) : "—"} />
+            <MiniFigure label="Valeur des annonces en ligne" value={stock.count > 0 ? formatEuros(stock.totalValue, true) : "—"} />
             <MiniFigure
               label="En ligne depuis"
               value={stock.count > 0 ? durationDays(stock.averageDaysOnline) : "—"}
@@ -642,7 +671,7 @@ export function StatsReport({ data }: { data: AnalyticsSummary }) {
         </>
       )}
 
-      <SectionHeading id="stats-activity" title="Activité & stock" />
+      <SectionHeading id="stats-activity" title="Activité & annonces" />
       <ActivitySection data={data} />
     </>
   );

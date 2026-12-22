@@ -20,6 +20,8 @@ const EXEMPT_PATHS = new Set([
   "/auth/reset-password",
   "/contact",
   "/analytics/pageview",
+  "/analytics/duration",
+  "/analytics/event",
 ]);
 
 function safeEqual(a: string, b: string): boolean {

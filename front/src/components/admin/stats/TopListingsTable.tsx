@@ -9,7 +9,7 @@ import { sinceDays } from "@/utils/dayCount";
 import { LISTING_STATUS_LABELS, LISTING_STATUS_VARIANTS, formatPrice } from "@/utils/listingLabels";
 import { AdminIcon } from "../AdminIcon";
 import { listingPath } from "@/utils/listingPath";
-import { formatNumber } from "./format";
+import { formatDuration, formatNumber } from "./format";
 
 const PENCIL = "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z";
 const HEART =
@@ -37,6 +37,8 @@ export function TopListingsTable({ rows }: { rows: TopListing[] }) {
           <th scope="col" className="text-secondary fw-medium small chc-col-title">Annonce</th>
           <th scope="col" className="text-secondary fw-medium small text-end text-md-start chc-col-views">Vues</th>
           <th scope="col" className="text-secondary fw-medium small text-end d-none d-md-table-cell">Visiteurs</th>
+          <th scope="col" className="text-secondary fw-medium small text-end d-none d-lg-table-cell">Lecture</th>
+          <th scope="col" className="text-secondary fw-medium small text-end d-none d-lg-table-cell">Actions</th>
           <th scope="col" className="text-secondary fw-medium small text-end">Favoris</th>
           <th scope="col"><span className="visually-hidden">Actions</span></th>
         </tr>
@@ -82,6 +84,10 @@ export function TopListingsTable({ rows }: { rows: TopListing[] }) {
               </div>
             </td>
             <td className="text-end chc-num d-none d-md-table-cell">{formatNumber(row.visitors)}</td>
+            <td className="text-end chc-num text-nowrap d-none d-lg-table-cell">
+              {row.readSeconds === null ? "—" : formatDuration(row.readSeconds)}
+            </td>
+            <td className="text-end chc-num d-none d-lg-table-cell">{formatNumber(row.actions)}</td>
             <td className="text-end chc-num text-nowrap">
               <span className="text-secondary me-1"><AdminIcon d={HEART} size={13} /></span>
               {formatNumber(row.favorites)}

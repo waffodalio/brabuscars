@@ -1,0 +1,439 @@
+{
+  "uid": "chcars-business",
+  "title": "CHCars — audience et annonces",
+  "tags": [
+    "chcars"
+  ],
+  "timezone": "Europe/Brussels",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5m",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "editable": true,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Pages vues",
+      "type": "stat",
+      "datasource": {
+        "type": "mysql",
+        "uid": "chcars-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "chcars-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT COALESCE(SUM(views),0) AS value FROM grafana_page_views_daily WHERE $__timeFilter(day)"
+        }
+      ],
+      "description": "Visiteurs ayant accepté la mesure d'audience uniquement.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Visiteurs (par jour, cumulés)",
+      "type": "stat",
+      "datasource": {
+        "type": "mysql",
+        "uid": "chcars-db"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "chcars-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT COALESCE(SUM(visitors),0) AS value FROM grafana_page_views_daily WHERE $__timeFilter(day)"
+        }
+      ],
+      "description": "Un visiteur vu deux jours compte deux fois.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Lecture moyenne d'une fiche",
+      "type": "stat",
+      "datasource": {
+        "type": "mysql",
+        "uid": "chcars-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "chcars-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT ROUND(SUM(avg_seconds*views)/NULLIF(SUM(views),0)) AS value FROM grafana_page_views_daily WHERE listing_id IS NOT NULL AND avg_seconds IS NOT NULL AND $__timeFilter(day)"
+        }
+      ],
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Actions des visiteurs",
+      "type": "stat",
+      "datasource": {
+        "type": "mysql",
+        "uid": "chcars-db"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "chcars-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT COALESCE(SUM(events),0) AS value FROM grafana_events_daily WHERE $__timeFilter(day)"
+        }
+      ],
+      "description": "Appels, partages, itinéraires, réservations commencées, comparateur.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Pages vues et visiteurs par jour",
+      "type": "timeseries",
+      "datasource": {
+        "type": "mysql",
+        "uid": "chcars-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "chcars-db"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT day AS time, SUM(views) AS \"Pages vues\", SUM(visitors) AS \"Visiteurs\" FROM grafana_page_views_daily WHERE $__timeFilter(day) GROUP BY day ORDER BY day"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          },
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Actions par type",
+      "type": "barchart",
+      "datasource": {
+        "type": "mysql",
+        "uid": "chcars-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "chcars-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT CASE name WHEN 'call' THEN 'Appels' WHEN 'share' THEN 'Partages' WHEN 'directions' THEN 'Itinéraires' WHEN 'reserve_open' THEN 'Réservations commencées' WHEN 'compare_add' THEN 'Comparateur' ELSE name END AS Action, SUM(events) AS Total FROM grafana_events_daily WHERE $__timeFilter(day) GROUP BY name ORDER BY Total DESC"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "legend": {
+          "showLegend": false
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Annonces les plus consultées",
+      "type": "table",
+      "datasource": {
+        "type": "mysql",
+        "uid": "chcars-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "chcars-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT COALESCE(p.listing_title,'(annonce supprimée)') AS Annonce, SUM(p.views) AS Vues, SUM(p.visitors) AS \"Visiteurs (cumul jours)\", ROUND(SUM(p.avg_seconds*p.views)/NULLIF(SUM(CASE WHEN p.avg_seconds IS NOT NULL THEN p.views END),0)) AS \"Lecture (s)\", (SELECT COALESCE(SUM(e.events),0) FROM grafana_events_daily e WHERE e.listing_id=p.listing_id AND $__timeFilter(e.day)) AS Actions FROM grafana_page_views_daily p WHERE p.listing_id IS NOT NULL AND $__timeFilter(p.day) GROUP BY p.listing_id, p.listing_title ORDER BY Vues DESC LIMIT 15"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Demandes de réservation par jour",
+      "type": "timeseries",
+      "datasource": {
+        "type": "mysql",
+        "uid": "chcars-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "chcars-db"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT day AS time, SUM(CASE WHEN type='hold' THEN reservations ELSE 0 END) AS \"Mises de côté\", SUM(CASE WHEN type='visit' THEN reservations ELSE 0 END) AS \"Essais / visites\" FROM grafana_reservations_daily WHERE $__timeFilter(day) GROUP BY day ORDER BY day"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "Favoris, messages, comptes créés",
+      "type": "timeseries",
+      "datasource": {
+        "type": "mysql",
+        "uid": "chcars-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "chcars-db"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT day AS time, SUM(CASE WHEN kind='favorite' THEN total ELSE 0 END) AS Favoris, SUM(CASE WHEN kind='message' THEN total ELSE 0 END) AS Messages, SUM(CASE WHEN kind='registration' THEN total ELSE 0 END) AS \"Comptes créés\" FROM grafana_activity_daily WHERE $__timeFilter(day) GROUP BY day ORDER BY day"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "title": "Annonces par statut (à l'instant)",
+      "type": "table",
+      "datasource": {
+        "type": "mysql",
+        "uid": "chcars-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 10,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "chcars-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT CASE status WHEN 'draft' THEN 'Brouillon' WHEN 'published' THEN 'Publiée' WHEN 'sold' THEN 'Vendue' WHEN 'archived' THEN 'Archivée' ELSE status END AS Statut, listings AS Annonces, avg_price AS \"Prix moyen (€)\" FROM grafana_listings_status ORDER BY listings DESC"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Dernières modifications d'annonces",
+      "type": "table",
+      "datasource": {
+        "type": "mysql",
+        "uid": "chcars-db"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 29,
+        "w": 14,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "chcars-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT at AS Date, CASE action WHEN 'created' THEN 'Création' WHEN 'updated' THEN 'Modification' WHEN 'status' THEN 'Statut' WHEN 'deleted' THEN 'Suppression' ELSE action END AS Action, listing_title AS Annonce FROM grafana_listing_changes WHERE $__timeFilter(at) ORDER BY at DESC LIMIT 20"
+        }
+      ]
+    }
+  ]
+}

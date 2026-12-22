@@ -13,7 +13,8 @@ import { LISTING_STATUS_LABELS, formatPrice } from "@/utils/listingLabels";
 import { listingPath } from "@/utils/listingPath";
 import { SALE_STATUS_LABELS, saleReference } from "@/utils/saleLabels";
 import { ADMIN_ICONS, AdminIcon } from "./AdminIcon";
-import { ADMIN_NAV_GROUPS, SUPER_ADMIN_NAV_GROUP } from "./adminNav";
+import { useShowcase } from "@/hooks/useShowcase";
+import { adminNavGroups } from "./adminNav";
 
 /** Window event that opens the palette (the side menu's search button). */
 export const OPEN_PALETTE_EVENT = "chc:open-palette";
@@ -57,6 +58,7 @@ export function useShortcutLabel(): string {
 export function CommandPalette() {
   const { isAdmin, isSuperAdmin } = useAuth();
   const { withLocale } = useLanguage();
+  const showcase = useShowcase();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -73,7 +75,8 @@ export function CommandPalette() {
       setOpen(true);
       // Fresh each time it opens (cached reads make it instant).
       listingService.list().then(setListings).catch(() => setListings([]));
-      saleService.list().then(setSales).catch(() => setSales([]));
+      // No invoicing in showcase mode: nothing to load.
+      if (showcase === false) saleService.list().then(setSales).catch(() => setSales([]));
     };
     const onKey = (event: globalThis.KeyboardEvent) => {
       // `key` can be missing (browser autofill fires keydown without one).
@@ -88,10 +91,10 @@ export function CommandPalette() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener(OPEN_PALETTE_EVENT, show);
     };
-  }, [isAdmin]);
+  }, [isAdmin, showcase]);
 
   const entries = useMemo<Entry[]>(() => {
-    const groups = isSuperAdmin ? [...ADMIN_NAV_GROUPS, SUPER_ADMIN_NAV_GROUP] : ADMIN_NAV_GROUPS;
+    const groups = adminNavGroups(showcase, isSuperAdmin);
     const pages: Entry[] = [
       ...groups.flatMap((group) =>
         group.items.map((item) => ({
@@ -103,14 +106,18 @@ export function CommandPalette() {
           href: withLocale(item.href),
         })),
       ),
-      {
-        id: "page:/admin/ventes/nouvelle",
-        group: "Pages",
-        label: "Nouveau dossier de vente",
-        hint: "Ventes",
-        icon: ADMIN_ICONS.plus,
-        href: withLocale("/admin/ventes/nouvelle"),
-      },
+      ...(showcase === false
+        ? [
+            {
+              id: "page:/admin/ventes/nouvelle",
+              group: "Pages",
+              label: "Nouveau dossier de vente",
+              hint: "Ventes",
+              icon: ADMIN_ICONS.plus,
+              href: withLocale("/admin/ventes/nouvelle"),
+            },
+          ]
+        : []),
     ];
     const listingEntries: Entry[] = (listings ?? []).map((listing) => ({
       id: `listing:${listing.id}`,
@@ -129,7 +136,7 @@ export function CommandPalette() {
       href: withLocale(`/admin/ventes/${sale.id}`),
     }));
     return [...pages, ...listingEntries, ...saleEntries];
-  }, [isSuperAdmin, listings, sales, withLocale]);
+  }, [isSuperAdmin, listings, sales, showcase, withLocale]);
 
   const results = useMemo(() => {
     const tokens = normalize(query).split(/\s+/).filter(Boolean);

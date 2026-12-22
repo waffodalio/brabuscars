@@ -1,6 +1,7 @@
 "use client";
 
 import { useCompany } from "@/context/CompanyContext";
+import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { useLanguage } from "@/context/LanguageContext";
 import type { Listing } from "@/types/listing";
 import { formatPrice } from "@/utils/listingLabels";
@@ -15,6 +16,7 @@ export const RESERVE_ANCHOR = "reserver";
 export function ListingActionBar({ listing }: { listing: Listing }) {
   const { t, locale } = useLanguage();
   const company = useCompany();
+  const track = useTrackEvent();
   const phone = company?.phone?.replace(/[^+0-9]/g, "");
 
   return (
@@ -24,7 +26,7 @@ export function ListingActionBar({ listing }: { listing: Listing }) {
         <span className="chc-actionbar-title">{listing.title}</span>
       </div>
       {phone && (
-        <a href={`tel:${phone}`} className="btn btn-outline-primary chc-actionbar-btn">
+        <a href={`tel:${phone}`} className="btn btn-outline-primary chc-actionbar-btn" onClick={() => track("call")}>
           {t.details.call}
         </a>
       )}

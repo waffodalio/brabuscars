@@ -71,6 +71,16 @@ const envSchema = z.object({
    * spoofable via X-Forwarded-For.
    */
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  /**
+   * Showcase mode: the site only manages listings. The garage register
+   * (`/stock`) and invoicing (`/sales`) answer 404, and a listing needs at
+   * least one photo to be published. Nothing is deleted: turning it off
+   * brings everything back.
+   */
+  SHOWCASE_MODE: z
+    .enum(["true", "false", ""])
+    .default("false")
+    .transform((value) => value === "true"),
 
   DB_HOST: z.string().min(1),
   DB_PORT: z.coerce.number().int().positive().default(3306),

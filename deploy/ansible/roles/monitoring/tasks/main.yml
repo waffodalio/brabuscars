@@ -15,6 +15,41 @@
   changed_when: false
   check_mode: false
 
+# ── Base de production pour les tableaux de bord métier (facultatif) ─────
+- name: Réseau Docker de la production présent ?
+  ansible.builtin.command: docker network inspect {{ monitoring_db_network }}
+  register: monitoring_db_net
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: monitoring_db_password | length > 0
+
+- name: Tableaux de bord métier activés ?
+  ansible.builtin.set_fact:
+    monitoring_db_enabled: >-
+      {{ monitoring_db_password | length > 0
+         and (monitoring_db_net.rc | default(1)) == 0 }}
+
+- name: Signaler les tableaux de bord métier non activés
+  ansible.builtin.debug:
+    msg: >-
+      ⚠ Tableaux de bord métier ignorés : le réseau Docker
+      {{ monitoring_db_network }} n'existe pas (la production doit avoir été
+      déployée une fois). Le reste de la supervision est appliqué.
+  when: monitoring_db_password | length > 0 and not monitoring_db_enabled | bool
+
+- name: Vérifier le mot de passe de la base (tableaux de bord métier)
+  ansible.builtin.assert:
+    that:
+      - monitoring_db_password | length >= 12
+      - "\"'\" not in monitoring_db_password"
+      - monitoring_db_password is match('^[A-Za-z0-9_.-]+$')
+    fail_msg: >-
+      GRAFANA_DB_PASSWORD : ≥ 12 caractères, lettres / chiffres / _ . - seulement
+      (il passe par un fichier .env et la configuration de Grafana).
+    quiet: true
+  when: monitoring_db_enabled | bool
+
 # ── Fichiers de la pile ──────────────────────────────────────────────────
 - name: Dossiers de la supervision
   ansible.builtin.file:
@@ -37,6 +72,9 @@
       # Géré par Ansible (deploy/ansible) — ne pas modifier à la main.
       GF_SECURITY_ADMIN_USER={{ monitoring_grafana_admin_user }}
       GF_SECURITY_ADMIN_PASSWORD='{{ monitoring_grafana_admin_password }}'
+      {% if monitoring_db_enabled | bool %}
+      CHCARS_DB_PASSWORD='{{ monitoring_db_password }}'
+      {% endif %}
     owner: root
     group: root
     mode: "0600"
@@ -83,6 +121,24 @@
     owner: root
     group: root
     mode: "0644"
+  notify: Appliquer la supervision
+
+- name: Tableau de bord métier (audience, réservations, historique)
+  ansible.builtin.copy:
+    src: chcars-business.json
+    dest: "{{ monitoring_dir }}/config/grafana/dashboards/chcars-business.json"
+    owner: root
+    group: root
+    mode: "0644"
+  when: monitoring_db_enabled | bool
+  notify: Appliquer la supervision
+
+# Désactivé (ou retiré) : le tableau de bord disparaît de Grafana avec son fichier.
+- name: Tableau de bord métier retiré si la source n'est plus active
+  ansible.builtin.file:
+    path: "{{ monitoring_dir }}/config/grafana/dashboards/chcars-business.json"
+    state: absent
+  when: not monitoring_db_enabled | bool
   notify: Appliquer la supervision
 
 # La pile doit tourner : si un conteneur manque (arrêté à la main, serveur

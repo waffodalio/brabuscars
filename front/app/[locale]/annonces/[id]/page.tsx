@@ -18,6 +18,7 @@ import { CompareButton } from "@/components/CompareButton";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ListingActionBar, RESERVE_ANCHOR } from "@/components/ListingActionBar";
 import { ListingEquipment, ListingPerks, ListingWarranty } from "@/components/ListingDetails";
+import { ListingHistoryPanel } from "@/components/admin/ListingHistoryPanel";
 import { ShareButton } from "@/components/ShareButton";
 import { SimilarListings } from "@/components/SimilarListings";
 import { ImageLightbox } from "@/components/ImageLightbox";
@@ -30,6 +31,7 @@ import type { Listing, ListingImage, ListingStatus } from "@/types/listing";
 import { RESERVATION_TYPES, type ReservationType } from "@/types/reservation";
 import { listingIdFromParam, listingPath } from "@/utils/listingPath";
 import { reservationService } from "@/services/reservationService";
+import { ApiClientError } from "@/services/apiClient";
 import { saleService } from "@/services/saleService";
 import { stockService } from "@/services/stockService";
 import type { StockVehicle } from "@/types/stock";
@@ -99,25 +101,26 @@ export default function ListingDetailPage() {
 
   /** Admin: sale files of this car (purchase order / invoice). */
   const [sales, setSales] = useState<Sale[]>([]);
+  const showcase = company?.showcase === true;
   useEffect(() => {
-    if (!isAdmin) return;
+    if (!isAdmin || showcase) return;
     saleService
       .list()
       .then((all) => setSales(salesByListing(all).get(id) ?? []))
       .catch(() => setSales([]));
-  }, [isAdmin, id]);
+  }, [isAdmin, showcase, id]);
   const invoiced = sales.some((sale) => sale.documents.length > 0);
   const paid = sales.some((sale) => sale.status === "paid");
 
   /** Admin: the garage-register car of this listing (its photos are the listing's). */
   const [stockCar, setStockCar] = useState<StockVehicle | null>(null);
   useEffect(() => {
-    if (!isAdmin) return;
+    if (!isAdmin || showcase) return;
     stockService
       .list()
       .then((cars) => setStockCar(cars.find((car) => car.listing?.id === id) ?? null))
       .catch(() => setStockCar(null));
-  }, [isAdmin, id]);
+  }, [isAdmin, showcase, id]);
 
   /** Why a status button is off (the car left the stock, or was invoiced). */
   const statusBlock = (next: ListingStatus) =>
@@ -185,7 +188,14 @@ export default function ListingDetailPage() {
       const updated = await listingService.updateStatus(id, status);
       setListing((current) => ({ ...updated, reserved: current?.reserved }));
     } catch (err) {
-      setError(errorMessage(err, "Action impossible"));
+      const noPhoto =
+        err instanceof ApiClientError &&
+        (err.details as { reason?: string } | undefined)?.reason === "no_photo";
+      setError(
+        noPhoto
+          ? "Ajoutez au moins une photo avant de publier cette annonce."
+          : errorMessage(err, "Action impossible"),
+      );
     } finally {
       setBusy(false);
     }
@@ -473,6 +483,8 @@ export default function ListingDetailPage() {
                 onChange={setImages}
               />
             )}
+
+            <ListingHistoryPanel listingId={listing.id} refreshKey={`${listing.status}-${listing.price}`} />
 
             <div className="border-top mt-4 pt-3 d-flex flex-wrap align-items-center gap-2">
               <span className="small text-secondary me-1">Statut :</span>

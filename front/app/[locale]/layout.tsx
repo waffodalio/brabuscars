@@ -9,6 +9,7 @@ import { CookieConsentProvider } from "@/context/CookieConsentContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { ThemeProvider, type Theme } from "@/context/ThemeContext";
+import { ToastProvider } from "@/context/ToastContext";
 import { MainLayout } from "@/layouts/MainLayout";
 import { SITE_NAME, TITLE_TEMPLATE, localeAlternates, resolveLocale, siteOrigin } from "@/i18n/metadata";
 import { LOCALES, isLocale, type Locale } from "@/i18n/locales";
@@ -41,6 +42,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: { default: t.meta.siteTitle, template: TITLE_TEMPLATE },
     description: t.meta.siteDescription,
     other: { google: "notranslate" },
+    // Name under the icon when added to the iOS home screen (no web-app mode).
+    appleWebApp: { title: SITE_NAME },
     alternates: localeAlternates(locale, ""),
     openGraph: {
       siteName: SITE_NAME,
@@ -84,17 +87,19 @@ export default async function LocaleLayout({
     >
       <body className="min-vh-100 d-flex flex-column">
         <LanguageProvider>
-          <ThemeProvider initialTheme={theme}>
-            <CompanyProvider>
-              <AuthProvider>
-                <FavoritesProvider>
-                  <CookieConsentProvider>
-                    <MainLayout>{children}</MainLayout>
-                  </CookieConsentProvider>
-                </FavoritesProvider>
-              </AuthProvider>
-            </CompanyProvider>
-          </ThemeProvider>
+          <ToastProvider>
+            <ThemeProvider initialTheme={theme}>
+              <CompanyProvider>
+                <AuthProvider>
+                  <FavoritesProvider>
+                    <CookieConsentProvider>
+                      <MainLayout>{children}</MainLayout>
+                    </CookieConsentProvider>
+                  </FavoritesProvider>
+                </AuthProvider>
+              </CompanyProvider>
+            </ThemeProvider>
+          </ToastProvider>
         </LanguageProvider>
       </body>
     </html>

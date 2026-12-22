@@ -3,12 +3,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
 import Spinner from "react-bootstrap/Spinner";
-import { ErrorAlert } from "@/components/ErrorAlert";
+import { ToastMessage } from "@/components/ToastMessage";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { MfaCodeForm } from "@/components/auth/MfaCodeForm";
 import { MfaEnrollment } from "@/components/auth/MfaEnrollment";
@@ -147,17 +146,12 @@ export default function LoginPage() {
 
       {step.kind === "credentials" && (
         <>
-          <ErrorAlert message={error} />
-          {sessionExpired && !error && !resetDone && (
-            <Alert variant="warning" role="status">
-              {t.errors.sessionExpired}
-            </Alert>
-          )}
-          {resetDone && !error && (
-            <Alert variant="success" role="status">
-              {t.auth.login.resetDone}
-            </Alert>
-          )}
+          <ToastMessage message={error} />
+          <ToastMessage
+            variant="warning"
+            message={sessionExpired && !error && !resetDone ? t.errors.sessionExpired : ""}
+          />
+          <ToastMessage variant="success" message={resetDone && !error ? t.auth.login.resetDone : ""} />
 
           <Form onSubmit={handleSubmit}>
             <Form.Group className="mb-3" controlId="login-email">

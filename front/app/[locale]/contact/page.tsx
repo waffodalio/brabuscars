@@ -1,22 +1,23 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import Card from "react-bootstrap/Card";
 import Col from "react-bootstrap/Col";
 import Form from "react-bootstrap/Form";
 import Row from "react-bootstrap/Row";
-import { ErrorAlert } from "@/components/ErrorAlert";
+import { ToastMessage } from "@/components/ToastMessage";
 import { PrivacyNotice } from "@/components/PrivacyNotice";
 import { useCompany } from "@/context/CompanyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { contactService } from "@/services/contactService";
 import { usePublicErrorMessage } from "@/hooks/usePublicErrorMessage";
+import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { googleMapsDirectionsUrl, googleMapsEmbedUrl } from "@/utils/mapLinks";
 
 export default function ContactPage() {
   const company = useCompany();
+  const track = useTrackEvent();
   const { t, locale } = useLanguage();
   const toMessage = usePublicErrorMessage();
   const [form, setForm] = useState({
@@ -76,7 +77,7 @@ export default function ContactPage() {
                 </dt>
                 <dd className="col-8">
                   {company ? (
-                    <a href={`tel:${company.phone.replace(/\s/g, "")}`}>
+                    <a href={`tel:${company.phone.replace(/\s/g, "")}`} onClick={() => track("call")}>
                       {company.phone}
                     </a>
                   ) : (
@@ -135,6 +136,7 @@ export default function ContactPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="small"
+                      onClick={() => track("directions")}
                     >
                       {t.contact.directions}
                     </a>
@@ -153,10 +155,8 @@ export default function ContactPage() {
             <Card.Body>
               <h2 className="h6 mb-3">{t.contact.formTitle}</h2>
 
-              {status === "sent" && (
-                <Alert variant="success">{t.contact.success}</Alert>
-              )}
-              {status === "error" && <ErrorAlert message={error} />}
+              <ToastMessage variant="success" message={status === "sent" ? t.contact.success : ""} />
+              <ToastMessage message={status === "error" ? error : ""} />
 
               <Form onSubmit={handleSubmit}>
                 {/* Honeypot: hidden from users, tempting for bots */}
