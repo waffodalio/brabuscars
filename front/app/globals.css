@@ -1713,15 +1713,17 @@ a:hover .chc-logo-word::after {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: var(--bs-body-color);
+  /* Instagram : sa couleur de marque en aplat (pas son dégradé). */
+  color: #e4405f;
   background: var(--bs-body-bg);
-  border: 1px solid var(--bs-border-color);
-  transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  border: 1px solid color-mix(in srgb, #e4405f 35%, var(--bs-border-color));
+  transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 .chc-footer-social:hover,
 .chc-footer-social:focus-visible {
-  color: var(--bs-primary);
-  border-color: var(--bs-primary-border-subtle);
+  color: #fff;
+  background: #e4405f;
+  border-color: #e4405f;
   transform: translateY(-2px);
 }
 
